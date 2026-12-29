@@ -76,6 +76,7 @@ class OTPCode(models.Model):
     class Purpose(models.TextChoices):
         SIGNUP = "signup", "Sign-up"
         RESET = "reset", "Password reset"
+        EMAIL = "email", "Email change"
 
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     code_hash = models.CharField(max_length=128)

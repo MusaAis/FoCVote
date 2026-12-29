@@ -13,3 +13,6 @@
 - Phase 2: sign-up shows one general error, so it does not reveal who is registered.
 - Phase 2: audit logging is added with the audit log in Phase 5.
 - Known risk: anyone who knows a listed reg_no can register it with their own email.
+- Hosting: Django and MySQL run on the team's Ubuntu VM; a .vercel.app address forwards to it.
+- Phase 3: polls are opened and closed by hand. Scheduled open/close and per-election eligibility are not built.
+- `max_choices` is stored and fixed at 1.

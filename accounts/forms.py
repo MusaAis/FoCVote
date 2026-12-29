@@ -88,3 +88,28 @@ class ObserverForm(forms.ModelForm):
         """Apply the password rules."""
         validate_password(self.cleaned_data["password"])
         return self.cleaned_data["password"]
+
+
+class EmailForm(forms.Form):
+    """A new email address, confirmed with the current password."""
+
+    email = forms.EmailField(label="New email")
+    password = forms.CharField(label="Current password", widget=forms.PasswordInput)
+
+    def __init__(self, user, *args, **kwargs):
+        """Remember whose email is changing."""
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_password(self):
+        """Stop a borrowed, logged-in phone from taking over the account."""
+        if not self.user.check_password(self.cleaned_data["password"]):
+            raise forms.ValidationError("Wrong password.")
+        return self.cleaned_data["password"]
+
+    def clean_email(self):
+        """One account per email."""
+        email = self.cleaned_data["email"]
+        if User.objects.filter(email__iexact=email).exists():
+            raise forms.ValidationError("Choose a different email.")
+        return email

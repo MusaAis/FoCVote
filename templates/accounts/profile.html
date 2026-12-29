@@ -6,4 +6,5 @@
   <h2 class="h5">Change password</h2>
   <form method="post" novalidate>{% csrf_token %}{% include "fields.html" %}<button class="btn btn-success">Change password</button></form>
 </div>
+<p><a href="{% url 'accounts:change_email' %}">Change email</a></p>
 {% endblock %}

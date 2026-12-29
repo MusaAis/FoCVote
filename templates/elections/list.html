@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Elections</h1>
+<p><a class="btn btn-success" href="{% url 'elections:election_add' %}">Add election</a></p>
+<ul class="list-group">
+  {% for e in elections %}<li class="list-group-item"><a href="{% url 'elections:detail' e.pk %}">{{ e.title }}</a> ({{ e.get_status_display }})</li>
+  {% empty %}<li class="list-group-item">No elections yet.</li>{% endfor %}
+</ul>
+{% endblock %}

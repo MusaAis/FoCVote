@@ -66,7 +66,7 @@ def find_for_code(reg_no, purpose):
     return None if user.has_usable_password() else user
 
 
-def send_code(user, purpose):
+def send_code(user, purpose, to=None):
     """Email a new 6-digit code, at most once every 60 seconds."""
     codes = OTPCode.objects.filter(user=user, purpose=purpose)
     newest = codes.order_by("-expires_at").first()
@@ -80,7 +80,7 @@ def send_code(user, purpose):
     OTPCode.objects.create(user=user, purpose=purpose, code_hash=make_password(code),
                            expires_at=now + CODE_LIFE)
     send_mail("Your FoCVote code", f"Your code is {code}. It lasts 10 minutes.",
-              None, [user.email])
+              None, [to or user.email])
     return True
 
 

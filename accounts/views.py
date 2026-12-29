@@ -20,8 +20,9 @@ def form_page(request, form, title, button, **extra):
 
 
 def client_ip(request):
-    """Address used for rate limits."""
-    return request.META.get("REMOTE_ADDR", "")
+    """Visitor address for rate limits; behind Vercel, REMOTE_ADDR is only the proxy."""
+    forwarded = request.META.get("HTTP_X_VERCEL_FORWARDED_FOR", "")
+    return forwarded.split(",")[0].strip() or request.META.get("REMOTE_ADDR", "")
 
 
 def start_code_step(request, reg_no, purpose):
@@ -224,3 +225,35 @@ def add_observer(request):
         messages.success(request, "Observer created.")
         return redirect("accounts:users")
     return form_page(request, form, "Add observer", "Create observer")
+
+
+@login_required
+def change_email(request):
+    """Send a code to the new address."""
+    form = forms.EmailForm(request.user, request.POST or None)
+    if form.is_valid():
+        email = form.cleaned_data["email"]
+        if services.send_code(request.user, "email", to=email):
+            request.session["new_email"] = email
+            return redirect("accounts:confirm_email")
+        form.add_error(None, "Please wait before asking for another code.")
+    return form_page(request, form, "Change email", "Send code")
+
+
+@login_required
+def confirm_email(request):
+    """Save the new address once its code is correct."""
+    email = request.session.get("new_email")
+    if not email:
+        return redirect("accounts:change_email")
+    form = forms.CodeForm(request.POST or None)
+    if form.is_valid():
+        taken = User.objects.filter(email__iexact=email).exists()
+        if not taken and services.check_code(request.user, "email", form.cleaned_data["code"]):
+            request.user.email = email
+            request.user.save()
+            del request.session["new_email"]
+            messages.success(request, "Email changed.")
+            return redirect("accounts:profile")
+        form.add_error("code", "That code is wrong or has expired.")
+    return form_page(request, form, "Confirm new email", "Confirm")

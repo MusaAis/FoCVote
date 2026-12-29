@@ -28,6 +28,7 @@ class Position(models.Model):
 
     election = models.ForeignKey(Election, on_delete=models.CASCADE, related_name="positions")
     title = models.CharField(max_length=100)
+    max_choices = models.PositiveSmallIntegerField(default=1, editable=False)
 
     class Meta:
         constraints = [models.UniqueConstraint(

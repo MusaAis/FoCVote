@@ -11,3 +11,9 @@
 - **AI (Claude) generated:** voter list pages, CSV import, sign-up, codes, login, reset, profile, user management, tests.
 - **Verified:** Phase 1 tests passed on the team's server. Phase 2 was only syntax-checked by the AI.
 - **Humans must review:** run the tests, try each page, read accounts/services.py and accounts/views.py.
+
+## 2026-12-29: Phase 3 (Elections)
+
+- **AI (Claude) generated:** election, position and candidate pages, poll control, email change, deploy script, tests.
+- **Verified:** tests run by the AI on SQLite. MySQL, the VM script and Vercel were not tested.
+- **Humans must review:** run the tests on MySQL, try each page on a phone, read elections/services.py and views.py.
