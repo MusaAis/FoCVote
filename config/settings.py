@@ -107,3 +107,4 @@ CACHES = {"default": {
 }}
 LOGIN_URL = "accounts:login"
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "FoCVote <noreply@example.com>")
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
