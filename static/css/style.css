@@ -8,3 +8,8 @@ h1 { color: var(--ink); font-weight: 800; max-width: 18ch; }
 .steps li { border-bottom: 2px dashed #c5cbe6; padding: .9rem 0; }
 .steps li::marker { color: var(--stamp); font-weight: 800; }
 a:focus-visible { outline: 3px solid #f2b705; outline-offset: 2px; }
+.links { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; }
+.links form { margin: 0; }
+.narrow { max-width: 28rem; }
+input:not([type=submit]):not([type=hidden]) { display: block; width: 100%; padding: .5rem; border: 1px solid #7b84ad; border-radius: .375rem; }
+.errorlist { padding-left: 1rem; color: #b02a37; }

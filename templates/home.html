@@ -8,5 +8,5 @@
   <li>Enter the code we email you, then set a password.</li>
   <li>Log in, choose your candidates and confirm. You vote once.</li>
 </ol>
-<p>Sign-up is not open yet.</p>
+{% if not user.is_authenticated %}<a class="btn btn-success" href="{% url 'accounts:signup' %}">Sign up to vote</a>{% endif %}
 {% endblock %}

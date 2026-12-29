@@ -8,3 +8,8 @@
 - Voting records use PROTECT, so an election with votes cannot be deleted by accident.
 - django-axes is left for Phase 2 to decide.
 - `seed_demo` reads the demo password from `.env`, so none is stored in the code.
+- Phase 2: login and code limits use Django's file cache instead of django-axes.
+- Phase 2: an account with no password yet is "pending" and may sign up again to fix a mistyped email.
+- Phase 2: sign-up shows one general error, so it does not reveal who is registered.
+- Phase 2: audit logging is added with the audit log in Phase 5.
+- Known risk: anyone who knows a listed reg_no can register it with their own email.

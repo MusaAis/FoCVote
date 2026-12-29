@@ -98,3 +98,12 @@ SESSION_SAVE_EVERY_REQUEST = True  # makes the 30 minutes an inactivity limit
 SESSION_COOKIE_HTTPONLY = True
 CSRF_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT = not DEBUG
+
+# File cache holds the login and code limits, so it is shared between server processes.
+CACHES = {"default": {
+    "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
+    "LOCATION": BASE_DIR / ".cache",
+    "TIMEOUT": 600,
+}}
+LOGIN_URL = "accounts:login"
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "FoCVote <noreply@example.com>")

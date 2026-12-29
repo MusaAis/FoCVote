@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Voter list</h1>
+<p><a class="btn btn-success" href="{% url 'accounts:upload' %}">Upload CSV</a> <a class="btn btn-outline-primary" href="{% url 'accounts:voter_add' %}">Add voter</a></p>
+{% include "search.html" %}
+<div class="table-responsive"><table class="table">
+  <tr><th>Reg. number</th><th>Name</th><th>Level</th><th>Actions</th></tr>
+  {% for v in page %}<tr><td>{{ v.reg_no }}</td><td>{{ v.full_name }}</td><td>{{ v.level }}</td>
+    <td><a href="{% url 'accounts:voter_edit' v.pk %}">Edit</a> <a href="{% url 'accounts:voter_delete' v.pk %}">Delete</a></td></tr>
+  {% empty %}<tr><td colspan="4">No voters found. Upload a CSV or add one.</td></tr>{% endfor %}
+</table></div>
+{% include "pages.html" %}
+{% endblock %}
