@@ -4,7 +4,11 @@ set -euo pipefail
 ORIGIN="${1%/}"; APP="$(pwd)"; WEB=/var/www/focvote
 HOST="$(curl -4 -fsS https://ifconfig.me | tr . -).sslip.io"
 sudo apt-get update
-sudo apt-get install -y mysql-server libmysqlclient-dev build-essential pkg-config python3-dev python3-venv caddy
+PKGS="libmysqlclient-dev build-essential pkg-config python3-dev python3-venv"
+# Never replace a database server that is already here.
+[ -x /usr/sbin/mysqld ] || [ -x /usr/sbin/mariadbd ] || PKGS="$PKGS mysql-server"
+command -v certbot >/dev/null || PKGS="$PKGS certbot python3-certbot-nginx"
+sudo apt-get install -y --no-remove $PKGS
 [ -d .venv ] || python3 -m venv .venv
 .venv/bin/pip install -q -r requirements.txt gunicorn
 [ -f .env ] || cp .env.example .env
@@ -42,26 +46,28 @@ Restart=always
 [Install]
 WantedBy=multi-user.target
 UNIT
-[ -f /etc/caddy/Caddyfile.before-focvote ] || sudo cp /etc/caddy/Caddyfile /etc/caddy/Caddyfile.before-focvote
-sudo tee /etc/caddy/Caddyfile >/dev/null <<CADDY
-$HOST {
-    handle_path /static/* {
-        root * $WEB/static
-        file_server
-    }
-    handle_path /media/* {
-        root * $WEB/media
-        file_server
-    }
-    handle {
-        reverse_proxy 127.0.0.1:8000
+# A separate nginx site: other sites on this server are not edited.
+sudo tee /etc/nginx/sites-available/focvote >/dev/null <<NGINX
+server {
+    listen 80;
+    server_name $HOST;
+    client_max_body_size 3m;
+    location /static/ { alias $WEB/static/; }
+    location /media/ { alias $WEB/media/; }
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Forwarded-Proto \$scheme;
     }
 }
-CADDY
-for p in 80 443; do sudo iptables -C INPUT -p tcp --dport $p -j ACCEPT 2>/dev/null || sudo iptables -I INPUT -p tcp --dport $p -j ACCEPT; done
-if command -v netfilter-persistent >/dev/null; then sudo netfilter-persistent save; fi
+NGINX
+sudo ln -sf /etc/nginx/sites-available/focvote /etc/nginx/sites-enabled/focvote
+sudo nginx -t
 sudo systemctl daemon-reload
 sudo systemctl enable focvote
-sudo systemctl restart focvote caddy
+sudo systemctl restart focvote
+sudo systemctl reload nginx
+sudo certbot --nginx -d "$HOST" --redirect --non-interactive --agree-tos --register-unsafely-without-email
+mkdir -p deploy/vercel
 printf '{\n  "rewrites": [{ "source": "/(.*)", "destination": "https://%s/$1" }]\n}\n' "$HOST" > deploy/vercel/vercel.json
 echo "VM address: https://$HOST"
