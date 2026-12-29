@@ -16,3 +16,5 @@
 - Hosting: Django and MySQL run on the team's Ubuntu VM; a .vercel.app address forwards to it.
 - Phase 3: polls are opened and closed by hand. Scheduled open/close and per-election eligibility are not built.
 - `max_choices` is stored and fixed at 1.
+- Phase 4: the receipt is the ballot's random token, shown once. Someone with both database access and a voter's receipt could find that ballot.
+- Phase 5: admin changes are logged by a small middleware (path only); eligible voters means everyone on the voter list.

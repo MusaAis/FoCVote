@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ election.title }}</h1>
+<form method="post">{% csrf_token %}
+{% for p in positions %}<fieldset class="narrow"><legend><b>{{ p.title }}</b></legend>
+  {% for c in p.candidates.all %}<label class="pick"><input type="radio" name="p{{ p.pk }}" value="{{ c.pk }}" {% if p.picked.pk == c.pk %}checked{% endif %}>
+    {% if c.photo %}<img src="{{ c.photo.url }}" alt="" width="44" height="44" class="rounded">{% endif %}<span><b>{{ c.full_name }}</b><br><small class="mu">{{ c.manifesto }}</small></span></label>{% endfor %}
+  <label class="pick"><input type="radio" name="p{{ p.pk }}" value="" {% if not p.picked %}checked{% endif %}><span>Abstain</span></label>
+</fieldset>{% endfor %}
+<div class="narrow"><button class="btn w-100" name="step" value="review">Review my choices</button></div>
+</form>
+{% endblock %}

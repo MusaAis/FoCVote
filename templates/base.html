@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}FoCVote{% endblock %}</title>
   <link rel="icon" href="{% static 'images/nacos.jpg' %}">
-  <link href="{% static 'css/style.css' %}?v=4" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}?v=5" rel="stylesheet">
   <script>try { if (localStorage.t) document.documentElement.dataset.t = localStorage.t; } catch (e) {}</script>
 </head>
 <body>
@@ -15,7 +15,8 @@
     <button class="burger" id="bg" aria-label="Menu" aria-controls="nv" aria-expanded="false">☰</button>
     <nav id="nv" aria-label="Main">
       {% if user.is_authenticated %}
-        {% if user.role == "admin" %}<a href="{% url 'accounts:voters' %}">Voters</a><a href="{% url 'accounts:users' %}">Users</a><a href="{% url 'elections:list' %}">Elections</a>{% endif %}
+        {% if user.role == "admin" %}<a href="{% url 'accounts:voters' %}">Voters</a><a href="{% url 'accounts:users' %}">Users</a><a href="{% url 'elections:list' %}">Elections</a><a href="{% url 'results:turnout' %}">Turnout</a><a href="{% url 'results:audit' %}">Audit</a>{% endif %}
+        {% if user.role == "observer" %}<a href="{% url 'results:turnout' %}">Turnout</a>{% endif %}
         {% if user.role == "voter" %}<a href="{% url 'voting:dashboard' %}">Elections</a>{% endif %}
         <a href="{% url 'accounts:profile' %}">Profile</a>
         <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>Log out</button></form>

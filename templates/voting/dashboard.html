@@ -1,12 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Open elections</h1>
-{% for e in elections %}
-  <h2 class="h4">{{ e.title }}</h2>
-  <p class="mu">Closes {{ e.end_time }}. Voting is not available yet.</p>
-  <div class="grid">
-    {% for p in e.positions.all %}<article class="card"><h3>{{ p.title }}</h3>
-      {% for c in p.candidates.all %}<p>{{ c.full_name }}</p>{% endfor %}</article>{% endfor %}
-  </div>
-{% empty %}<p>No election is open right now.</p>{% endfor %}
+<h1>Elections</h1>
+{% for e in elections %}<article class="card" style="margin-bottom:16px"><h3>{{ e.title }}</h3>
+  <p class="mu">{% if e.voted %}You have voted.{% elif e.can_vote %}Closes {{ e.end_time }}{% else %}{{ e.get_status_display }}{% endif %}</p>
+  {% if e.can_vote %}<p><a class="btn" href="{% url 'voting:ballot' e.pk %}">Vote now</a></p>{% endif %}
+  {% if e.status == "published" %}<p><a href="{% url 'results:results' e.pk %}">See results</a></p>{% endif %}
+</article>{% empty %}<p>No elections yet.</p>{% endfor %}
 {% endblock %}

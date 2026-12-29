@@ -1,19 +1,50 @@
-"""Voter pages. Casting a ballot arrives in Phase 4."""
+"""Voter pages: dashboard, ballot, review, confirmation."""
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.core.exceptions import PermissionDenied
-from django.shortcuts import render
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.cache import never_cache
 
 from elections.models import Election
+
+from . import services
+from .models import VoteStatus
 
 
 @login_required
 def dashboard(request):
-    """Elections a voter can see as open right now."""
+    """Elections with this voter's status."""
     if request.user.role != "voter":
         raise PermissionDenied
-    now = timezone.now()
-    elections = Election.objects.filter(
-        status=Election.Status.OPEN, start_time__lte=now, end_time__gt=now
-    ).prefetch_related("positions__candidates")
+    voted = set(VoteStatus.objects.filter(user=request.user).values_list("election_id", flat=True))
+    elections = list(Election.objects.exclude(status="draft").order_by("-start_time"))
+    for e in elections:
+        e.voted = e.pk in voted
+        e.can_vote = (e.status == "open" and not e.voted
+                      and e.start_time <= timezone.now() < e.end_time)
     return render(request, "voting/dashboard.html", {"elections": elections})
+
+
+@never_cache
+@login_required
+def ballot(request, pk):
+    """Choose, review, then confirm. Choices travel in the form, not the session."""
+    election = get_object_or_404(Election, pk=pk)
+    try:
+        services.check_can_vote(request.user, election)
+        positions = list(election.positions.prefetch_related("candidates"))
+        choices = {}
+        for p in positions:
+            picked = request.POST.get(f"p{p.pk}", "")
+            p.picked = next((c for c in p.candidates.all() if str(c.pk) == picked), None)
+            choices[p.pk] = p.picked.pk if p.picked else None
+        step = request.POST.get("step")
+        if step == "confirm":
+            receipt = services.cast_vote(request.user, pk, choices)
+            return render(request, "voting/done.html", {"receipt": receipt})
+    except ValidationError as error:
+        messages.error(request, error.messages[0])
+        return redirect("voting:dashboard")
+    template = "voting/review.html" if step == "review" else "voting/ballot.html"
+    return render(request, template, {"election": election, "positions": positions})

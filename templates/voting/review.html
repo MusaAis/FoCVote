@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="narrow"><h1>Check your choices</h1>
+{% for p in positions %}<p><span class="mu">{{ p.title }}</span><br><b>{{ p.picked.full_name|default:"Abstain" }}</b></p>{% endfor %}
+<p>You cannot change your vote after you confirm.</p>
+<form method="post">{% csrf_token %}
+  {% for p in positions %}<input type="hidden" name="p{{ p.pk }}" value="{{ p.picked.pk|default:'' }}">{% endfor %}
+  <button class="btn w-100" name="step" value="confirm">Confirm my vote</button>
+  <p></p><button class="btn ghost w-100" name="step" value="edit">Go back and edit</button>
+</form></div>
+{% endblock %}

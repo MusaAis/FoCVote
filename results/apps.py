@@ -6,3 +6,7 @@ class ResultsConfig(AppConfig):
     """Registers the results app."""
 
     name = "results"
+
+    def ready(self):
+        """Connect the login signals."""
+        from . import signals  # noqa: F401

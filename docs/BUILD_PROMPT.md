@@ -20,8 +20,8 @@ You are a senior full-stack developer building a complete, working web applicati
 - [x] 1 Foundation
 - [x] 2 Accounts (with email change)
 - [x] 3 Elections (manual open and close)
-- [ ] 4 Voting (only a read-only list of open elections at `/vote/` exists)
-- [ ] 5 Results and audit
+- [x] 4 Voting
+- [x] 5 Results and audit
 - [ ] 6 Polish and mobile (redesign done; error pages and laptop check remain)
 - [ ] 7 Security and hardening
 - [ ] 8 Documentation and handover
@@ -31,7 +31,7 @@ You are a senior full-stack developer building a complete, working web applicati
 - [x] Gmail SMTP sends the codes (settings in `.env` on the server)
 - [x] Design follows github.com/MusaAis/MusaAli in NACOS green; own CSS, no Bootstrap (keep `static/css/style.css` classes)
 
-Tests pass on SQLite, not yet run on MySQL. Do not rebuild finished phases. Next is **Phase 4**: replace the `/vote/` list with the full dashboard and ballot.
+Tests pass on SQLite, not yet run on MySQL. Do not rebuild finished phases. Next is **Phase 6**.
 
 ## 1. Project summary
 
@@ -240,12 +240,12 @@ Role checks on every view (use decorators or mixins). A voter must never reach a
 - [ ] Project runs from a fresh clone by following the README
 - [x] Admin uploads a voter list, creates an election, positions and candidates, opens polls
 - [x] A student signs up with reg_no and email, verifies the code, sets a password and logs in
-- [ ] A voter votes once, sees a receipt, and cannot vote again
-- [x] Ballots contain no link to voters (database design; voting not built)
-- [ ] Turnout visible during voting; results hidden until published
-- [ ] Admin closes polls, results are tallied, published and exported
-- [ ] Observer can see turnout and results but cannot change anything
-- [ ] Audit log records key actions and cannot be edited
+- [x] A voter votes once, sees a receipt, and cannot vote again
+- [x] Ballots contain no link to voters 
+- [x] Turnout visible during voting; results hidden until published
+- [x] Admin closes polls, results are tallied, published and exported
+- [x] Observer can see turnout and results but cannot change anything
+- [x] Audit log records key actions and cannot be edited
 - [ ] Wrong roles cannot open other roles' pages
 - [x] All automated tests pass (SQLite, current features only)
 - [ ] Pages work on phone and laptop
@@ -253,4 +253,4 @@ Role checks on every view (use decorators or mixins). A voter must never reach a
 
 ## 13. Start now
 
-Continue with **Phase 4: Voting**. Stop at the end of the phase and wait.
+Continue with **Phase 6: Polish and mobile**. Stop at the end of the phase and wait.

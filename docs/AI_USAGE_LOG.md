@@ -17,3 +17,9 @@
 - **AI (Claude) generated:** election, position and candidate pages, poll control, email change, deploy script, tests.
 - **Verified:** tests run by the AI on SQLite. MySQL, the VM script and Vercel were not tested.
 - **Humans must review:** run the tests on MySQL, try each page on a phone, read elections/services.py and views.py.
+
+## 2026-12-29: Phases 4 and 5 (Voting, results, audit)
+
+- **AI (Claude) generated:** ballot and one-vote transaction, turnout, tally, publish, CSV, audit log, observer pages, tests.
+- **Verified:** tests run by the AI on SQLite only.
+- **Humans must review:** run tests on MySQL, hold a mock election, check the tally by hand, read voting/services.py.

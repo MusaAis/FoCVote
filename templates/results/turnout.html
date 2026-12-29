@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Turnout</h1>
+<div class="grid">{% for r in rows %}<article class="card"><h3>{{ r.election.title }}</h3>
+  <p class="mu">{{ r.election.get_status_display }}</p>
+  <p><b style="font-size:32px">{{ r.percent }}%</b><br>{{ r.voted }} voted of {{ r.eligible }} registered voters</p>
+  {% if r.election.status == "published" or r.election.status == "closed" and user.role == "admin" %}<a href="{% url 'results:results' r.election.pk %}">Results</a>{% endif %}
+</article>{% empty %}<p>No election has opened yet.</p>{% endfor %}</div>
+{% endblock %}

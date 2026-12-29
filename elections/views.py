@@ -6,6 +6,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.decorators import admin_required
 from accounts.views import form_page
+from results.services import log
 
 from . import forms, services
 from .models import Candidate, Election, Position
@@ -81,6 +82,7 @@ def poll(request, pk, action):
     get_object_or_404(Election, pk=pk)
     try:
         {"open": services.open_polls, "close": services.close_polls}[action](pk)
+        log(request, f"poll {action}", f"election {pk}")
         messages.success(request, "Polls opened." if action == "open" else "Polls closed.")
     except ValidationError as error:
         messages.error(request, error.messages[0])

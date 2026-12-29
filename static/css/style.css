@@ -104,3 +104,9 @@ main.w{flex:1;width:100%;padding-top:72px}.foot{margin-top:64px}
  .nav nav a,#nv button{display:block;width:100%;font-size:20px;text-align:left;padding:14px 16px;border:1px solid var(--bd);border-radius:14px;background:var(--sf);color:var(--tx)}
  .nav nav a.on{border-color:var(--ac)}.nav nav a.on::after{display:none}
 }
+
+fieldset.narrow{width:100%}legend{float:left;width:100%;font-size:22px;margin-bottom:8px}
+.pick{display:flex;gap:12px;align-items:center;clear:both;border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer}
+.pick input{width:24px;height:24px;flex:none;accent-color:var(--ac)}.pick:has(:checked){border-color:var(--ac)}
+code{font-size:15px}
+@media print{.nav,.foot,.btn,.top-btn{display:none}main.w{padding:0}}
