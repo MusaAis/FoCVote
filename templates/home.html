@@ -1,20 +1,18 @@
 {% extends "base.html" %}
+{% load static %}
 {% block content %}
-<section class="hero">
+<section class="bleed hero2"><canvas id="pt" aria-hidden="true"></canvas><div class="w hgrid">
   <div>
-    <h1>Your faculty, your vote</h1>
-    <p class="lead">Choose your Faculty of Computing association leaders from your phone or laptop, in about two minutes.</p>
-    {% if not user.is_authenticated %}<a class="btn btn-success" href="{% url 'accounts:signup' %}">Sign up to vote</a> <a class="btn btn-outline-primary" href="{% url 'accounts:login' %}">Log in</a>{% endif %}
+    <p class="eyebrow">Faculty of Computing elections</p>
+    <h1 class="hname">Your vote,<br><span class="gt">your voice</span></h1>
+    <p class="roles" id="rl" data-roles='["One student, one vote","A secret ballot","From phone or laptop"]'>&nbsp;</p>
+    <p class="lead">Choose your association leaders online, in about two minutes.</p>
+    <p class="cta">{% if user.is_authenticated %}<a class="btn" href="{% url 'accounts:profile' %}">My profile</a>{% else %}<a class="btn" href="{% url 'accounts:signup' %}">Sign up to vote</a><a class="btn ghost" href="{% url 'accounts:login' %}">Log in</a>{% endif %}</p>
   </div>
-  <div class="ballot" aria-hidden="true">
-    <b>Sample ballot: President</b>
-    <div>Candidate A <i></i></div><div>Candidate B <i>✓</i></div><div>Candidate C <i></i></div>
-  </div>
-</section>
-<h2 class="h4">How voting will work</h2>
-<ol class="steps">
-  <li>Sign up with your registration number and personal email.</li>
-  <li>Enter the code we email you, then set a password.</li>
-  <li>Log in, choose your candidates and confirm. You vote once.</li>
-</ol>
+  <div class="hpic"><img src="{% static 'images/nacos.jpg' %}" alt="Nigeria Association of Computing Students logo"></div>
+</div></section>
+<h2 class="sh">How voting <span class="gt">will work</span></h2>
+<div class="grid"><article class="card rv"><h3>1. Sign up</h3><p class="mu">Use your registration number and personal email.</p></article><article class="card rv"><h3>2. Verify</h3><p class="mu">Enter the code we email you, then set a password.</p></article><article class="card rv"><h3>3. Vote</h3><p class="mu">Choose your candidates and confirm. You vote once.</p></article></div>
+<h2 class="sh">Built to be <span class="gt">fair</span></h2>
+<div class="grid"><article class="card rv"><h3>Listed students only</h3><p class="mu">Only registration numbers on the voter list can sign up.</p></article><article class="card rv"><h3>Secret ballot</h3><p class="mu">Your ballot will be stored without your name.</p></article><article class="card rv"><h3>Results after closing</h3><p class="mu">Vote counts will stay hidden until polls close.</p></article></div>
 {% endblock %}

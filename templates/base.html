@@ -4,36 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}FoCVote{% endblock %}</title>
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@800&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-  <link href="{% static 'css/style.css' %}?v=2" rel="stylesheet">
+  <link rel="icon" href="{% static 'images/nacos.jpg' %}">
+  <link href="{% static 'css/style.css' %}?v=3" rel="stylesheet">
+  <script>try { if (localStorage.t) document.documentElement.dataset.t = localStorage.t; } catch (e) {}</script>
 </head>
 <body>
-  <nav class="topbar" aria-label="Main">
-    <div class="container d-flex flex-wrap gap-2 justify-content-between align-items-center">
-      <a class="brand" href="{% url 'home' %}">FoCVote</a>
-      <div class="links">
-        {% if user.is_authenticated %}
-          {% if user.role == "admin" %}<a href="{% url 'accounts:voters' %}">Voters</a><a href="{% url 'accounts:users' %}">Users</a><a href="{% url 'elections:list' %}">Elections</a>{% endif %}
-          <a href="{% url 'accounts:profile' %}">Profile</a>
-          <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-sm btn-light">Log out</button></form>
-        {% else %}<a href="{% url 'accounts:signup' %}">Sign up</a><a href="{% url 'accounts:login' %}">Log in</a>{% endif %}
-      </div>
-    </div>
-  </nav>
-  <main class="container py-4">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav"><div class="w navin">
+    <a class="brand" href="{% url 'home' %}"><img src="{% static 'images/nacos.jpg' %}" alt="NACOS">FoC<span>Vote</span></a>
+    <button class="burger" id="bg" aria-label="Menu" aria-controls="nv" aria-expanded="false">☰</button>
+    <nav id="nv" aria-label="Main">
+      {% if user.is_authenticated %}
+        {% if user.role == "admin" %}<a href="{% url 'accounts:voters' %}">Voters</a><a href="{% url 'accounts:users' %}">Users</a><a href="{% url 'elections:list' %}">Elections</a>{% endif %}
+        <a href="{% url 'accounts:profile' %}">Profile</a>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>Log out</button></form>
+      {% else %}<a href="{% url 'home' %}">Home</a><a href="{% url 'accounts:signup' %}">Sign up</a><a href="{% url 'accounts:login' %}">Log in</a>{% endif %}
+      <button id="tg" aria-label="Toggle theme" aria-pressed="false">◐</button>
+    </nav>
+  </div></header>
+  <main id="main" class="w">
     {% for message in messages %}
       <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" role="alert">{{ message }}</div>
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+  <footer class="foot"><div class="w fin"><b>FoCVote</b><p class="mu sm">Faculty of Computing association elections · © 2026</p></div></footer>
   <script>
-    // Mark the current page, and label table cells so they stack on phones.
-    document.querySelectorAll('.links a').forEach(a => { if (a.pathname === location.pathname) a.setAttribute('aria-current', 'page'); });
+    // Label table cells so they stack on phones.
     document.querySelectorAll('table').forEach(t => {
       const heads = [...t.querySelectorAll('th')].map(h => h.textContent.trim());
       t.querySelectorAll('tr').forEach(r => r.querySelectorAll('td:not([colspan])').forEach((c, i) => c.dataset.label = heads[i] || ''));
     });
   </script>
+  <script src="{% static 'js/site.js' %}"></script>
 </body>
 </html>
