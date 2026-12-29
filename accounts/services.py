@@ -1,7 +1,9 @@
 """Business rules for accounts: sign-up, codes, limits and CSV import."""
 import csv
 import io
+import logging
 import secrets
+import time
 from datetime import timedelta
 
 from django.contrib.auth.hashers import check_password, make_password
@@ -15,22 +17,26 @@ from .models import OTPCode, User, VoterList, normalise_reg_no
 CODE_LIFE = timedelta(minutes=10)
 RESEND_WAIT = timedelta(seconds=60)
 MAX_TRIES = 5
+IP_FAILURES = 100  # many students share one network address
 
 
 def allow(key, limit=5):
     """Rate limit: True while 'key' has been used no more than 'limit' times."""
+    key = f"{key}:{int(time.time() // 600)}"  # a new window every 10 minutes
     cache.add(key, 0)
     return cache.incr(key) <= limit
 
 
-def is_locked(reg_no):
-    """Has this reg_no failed to log in too often?"""
-    return cache.get(f"fail:{reg_no}", 0) >= MAX_TRIES
+def is_locked(reg_no, ip=""):
+    """Has this reg_no, or this address, failed to log in too often?"""
+    return (cache.get(f"fail:{reg_no}", 0) >= MAX_TRIES
+            or cache.get(f"failip:{ip}", 0) >= IP_FAILURES)
 
 
-def record_failure(reg_no):
+def record_failure(reg_no, ip=""):
     """Count a failed login for 10 minutes."""
     cache.set(f"fail:{reg_no}", cache.get(f"fail:{reg_no}", 0) + 1, 600)
+    cache.set(f"failip:{ip}", cache.get(f"failip:{ip}", 0) + 1, 600)
 
 
 def clear_failures(reg_no):
@@ -79,8 +85,13 @@ def send_code(user, purpose, to=None):
     code = f"{secrets.randbelow(10**6):06}"
     OTPCode.objects.create(user=user, purpose=purpose, code_hash=make_password(code),
                            expires_at=now + CODE_LIFE)
-    send_mail("Your FoCVote code", f"Your code is {code}. It lasts 10 minutes.",
-              None, [to or user.email])
+    try:
+        send_mail("Your FoCVote code", f"Your code is {code}. It lasts 10 minutes.",
+                  None, [to or user.email])
+    except Exception:  # a mail server problem must not crash the page
+        logging.getLogger(__name__).exception("Could not send a code")
+        codes.update(used=True)  # lets the person ask again at once
+        return False
     return True
 
 

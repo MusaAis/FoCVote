@@ -28,3 +28,8 @@
 
 - **Verified by AI:** 23 tests on MySQL 8; a mock election over HTTPS (230 voters, double submits, polls closed mid-voting, tally matched an independent count); page screenshots at 375 px in Chromium.
 - **Still for humans:** mock election on real phones against the deployed server, with a hand count.
+
+## 2026-12-30: Phases 6 and 7
+
+- **AI (Claude) generated:** error pages, results layout, dashboard states, proxy secret, rate-limit fixes, deploy scripts, tests, security checklist.
+- **Humans must review:** accounts/middleware.py, deploy scripts, the checklist.

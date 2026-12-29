@@ -23,7 +23,7 @@ GRANT ALL ON test_focvote.* TO 'focvote'@'localhost';"
 setenv DB_ENGINE mysql
 setenv DB_PASSWORD "$DB_PASS"
 setenv DEBUG False
-setenv SECRET_KEY "$(openssl rand -hex 48)"
+grep -qE "^SECRET_KEY=.{40,}" .env || setenv SECRET_KEY "$(openssl rand -hex 48)"
 setenv ALLOWED_HOSTS "$HOST,localhost,127.0.0.1"
 setenv CSRF_TRUSTED_ORIGINS "$ORIGIN"
 setenv STATIC_ROOT "$WEB/static"
@@ -33,7 +33,8 @@ sudo mkdir -p $WEB/static $WEB/media
 sudo chown -R "$USER" $WEB
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py collectstatic --noinput
-.venv/bin/python manage.py seed_demo
+# Demo accounts only on request: never on the server that runs a real election.
+[ "${SEED_DEMO:-}" != 1 ] || .venv/bin/python manage.py seed_demo
 sudo tee /etc/systemd/system/focvote.service >/dev/null <<UNIT
 [Unit]
 Description=FoCVote
@@ -41,7 +42,7 @@ After=network.target mysql.service
 [Service]
 User=$USER
 WorkingDirectory=$APP
-ExecStart=$APP/.venv/bin/gunicorn --bind 127.0.0.1:8000 config.wsgi
+ExecStart=$APP/.venv/bin/gunicorn --workers 3 --timeout 60 --bind 127.0.0.1:8000 config.wsgi
 Restart=always
 [Install]
 WantedBy=multi-user.target
@@ -68,6 +69,8 @@ sudo systemctl enable focvote
 sudo systemctl restart focvote
 sudo systemctl reload nginx
 sudo certbot --nginx -d "$HOST" --redirect --non-interactive --agree-tos --register-unsafely-without-email
+if [ ! -f deploy/vercel/vercel.json ]; then  # keep a locked-down file
 mkdir -p deploy/vercel
 printf '{\n  "rewrites": [{ "source": "/(.*)", "destination": "https://%s/$1" }]\n}\n' "$HOST" > deploy/vercel/vercel.json
+fi
 echo "VM address: https://$HOST"

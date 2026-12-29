@@ -32,7 +32,7 @@ body{overflow-x:hidden}main{padding-top:72px}
 .nav{position:fixed;top:0;left:0;right:0;z-index:50;padding:0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 72%,transparent);border-bottom:1px solid var(--bd)}
 .navin{display:flex;justify-content:space-between;align-items:center;height:64px}.brand{font-size:20px}.brand span{color:var(--ac)}.nav nav a{text-decoration:none;font-size:15px;color:var(--mu)}.nav nav a:hover{color:var(--tx)}.burger{display:none}
 .bleed{width:100vw;margin-left:calc(50% - 50vw);position:relative;overflow:hidden}
-.hero2{margin-top:-72px;padding:150px 0 90px;background:radial-gradient(900px 500px at 80% 10%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 60%),radial-gradient(700px 400px at 5% 90%,color-mix(in srgb,var(--ac2) 14%,transparent),transparent 60%)}
+.hero2{margin-top:-72px;padding:150px 0 90px;background:linear-gradient(180deg,var(--sf),var(--bg))}
 #pt{position:absolute;inset:0;width:100%;height:100%;opacity:.55}.hgrid{position:relative;display:grid;grid-template-columns:1.25fr .75fr;gap:48px;align-items:center}
 .hi{font-size:22px;color:var(--mu);margin:0 0 6px}.hname{font-size:clamp(46px,8.5vw,96px);line-height:1;margin:0 0 14px}
 .roles{font:500 clamp(18px,3vw,26px)/1.4 "JetBrains Mono",ui-monospace,monospace;min-height:1.4em;margin:0 0 18px;color:var(--ac)}.roles::after{content:"|";margin-left:2px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
@@ -110,3 +110,7 @@ fieldset.narrow{width:100%}legend{float:left;width:100%;font-size:22px;margin-bo
 .pick input{width:24px;height:24px;flex:none;accent-color:var(--ac)}.pick:has(:checked){border-color:var(--ac)}
 code{font-size:15px}
 @media print{.nav,.foot,.btn,.top-btn{display:none}main.w{padding:0}}
+main{flex:1 0 auto;width:100%}
+.tally{list-style:none;margin:0;padding:0}.tally li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid var(--bd);overflow-wrap:anywhere}
+.card h3,h1{overflow-wrap:anywhere}
+@media print{:root,:root[data-t=dark],:root:not([data-t=light]){--bg:#fff;--sf:#fff;--tx:#000;--mu:#333;--bd:#ccc}form{display:none}}

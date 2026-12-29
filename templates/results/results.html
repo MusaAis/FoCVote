@@ -2,8 +2,10 @@
 {% block content %}
 <h1>{{ election.title }}</h1>
 <p class="mu">{{ turnout.voted }} of {{ turnout.eligible }} voted ({{ turnout.percent }}%)</p>
-<table class="table"><tr><th>Position</th><th>Candidate</th><th>Votes</th></tr>
-{% for p, c, n in rows %}<tr><td>{{ p }}</td><td>{{ c }}</td><td>{{ n }}</td></tr>{% endfor %}</table>
-<p><a class="btn ghost" href="{% url 'results:export' election.pk %}">Download CSV</a> <button class="btn ghost" onclick="print()">Print</button></p>
+{% regroup rows by 0 as positions %}
+<div class="grid">{% for g in positions %}<article class="card"><h3>{{ g.grouper }}</h3>
+  <ul class="tally">{% for row in g.list %}<li><span>{{ row.1 }}</span><b>{{ row.2 }}</b></li>{% endfor %}</ul>
+</article>{% endfor %}</div>
+<p class="cta"><a class="btn ghost" href="{% url 'results:export' election.pk %}">Download CSV</a> <button class="btn ghost" onclick="print()">Print</button></p>
 {% if election.status == "closed" %}<form method="post" action="{% url 'results:publish' election.pk %}">{% csrf_token %}<button class="btn">Publish results</button></form>{% endif %}
 {% endblock %}

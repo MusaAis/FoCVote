@@ -30,6 +30,7 @@ INSTALLED_APPS = [
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "accounts.middleware.Gate",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -104,6 +105,7 @@ SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = SECURE_SSL_REDIRECT = not DEBUG
 CACHES = {"default": {
     "BACKEND": "django.core.cache.backends.filebased.FileBasedCache",
     "LOCATION": BASE_DIR / ".cache",
+    "OPTIONS": {"MAX_ENTRIES": 20000},  # the default of 300 would drop limits
     "TIMEOUT": 600,
 }}
 LOGIN_URL = "accounts:login"
@@ -112,3 +114,8 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "FoCVote <noreply@example.c
 # HTTPS is ended by Caddy; visitors arrive through the Vercel address.
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 CSRF_TRUSTED_ORIGINS = [o for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o]
+
+# Secret header that Vercel adds; when set, requests without it are refused.
+ORIGIN_SECRET = os.getenv("ORIGIN_SECRET", "")
+SECURE_HSTS_SECONDS = 0 if DEBUG else 30 * 24 * 3600
+EMAIL_TIMEOUT = 10

@@ -22,8 +22,8 @@ You are a senior full-stack developer building a complete, working web applicati
 - [x] 3 Elections (manual open and close)
 - [x] 4 Voting
 - [x] 5 Results and audit
-- [ ] 6 Polish and mobile (redesign done; error pages and laptop check remain)
-- [ ] 7 Security and hardening
+- [x] 6 Polish and mobile 
+- [x] 7 Security and hardening
 - [ ] 8 Documentation and handover
 
 **Also done**
@@ -31,7 +31,7 @@ You are a senior full-stack developer building a complete, working web applicati
 - [x] Gmail SMTP sends the codes (settings in `.env` on the server)
 - [x] Design follows github.com/MusaAis/MusaAli in NACOS green; own CSS, no Bootstrap (keep `static/css/style.css` classes)
 
-Tests pass on SQLite, not yet run on MySQL. Do not rebuild finished phases. Next is **Phase 6**.
+Tests pass on SQLite and MySQL 8. Do not rebuild finished phases. Next is **Phase 8**.
 
 ## 1. Project summary
 
@@ -253,4 +253,4 @@ Role checks on every view (use decorators or mixins). A voter must never reach a
 
 ## 13. Start now
 
-Continue with **Phase 6: Polish and mobile**. Stop at the end of the phase and wait.
+Continue with **Phase 8: Documentation and handover**. Stop at the end of the phase and wait.

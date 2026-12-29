@@ -21,8 +21,10 @@ def dashboard(request):
     elections = list(Election.objects.exclude(status="draft").order_by("-start_time"))
     for e in elections:
         e.voted = e.pk in voted
-        e.can_vote = (e.status == "open" and not e.voted
-                      and e.start_time <= timezone.now() < e.end_time)
+        now = timezone.now()
+        e.early = e.status == "open" and now < e.start_time
+        e.ended = e.status == "open" and now >= e.end_time
+        e.can_vote = e.status == "open" and not (e.voted or e.early or e.ended)
     return render(request, "voting/dashboard.html", {"elections": elections})
 
 

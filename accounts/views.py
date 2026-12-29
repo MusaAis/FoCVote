@@ -39,7 +39,7 @@ def signup(request):
     form = forms.SignupForm(request.POST or None)
     if form.is_valid():
         data = form.cleaned_data
-        if not services.allow(f"signup:{client_ip(request)}", 20):
+        if not services.allow(f"signup:{client_ip(request)}", 100):
             form.add_error(None, "Too many tries. Wait 10 minutes.")
         elif services.register(data["reg_no"], data["email"]):
             return start_code_step(request, data["reg_no"], "signup")
@@ -53,7 +53,7 @@ def forgot(request):
     """Start a password reset without saying whether the account exists."""
     form = forms.RegNoForm(request.POST or None)
     if form.is_valid():
-        if services.allow(f"forgot:{client_ip(request)}", 20):
+        if services.allow(f"forgot:{client_ip(request)}", 100):
             return start_code_step(request, form.cleaned_data["reg_no"], "reset")
         form.add_error(None, "Too many tries. Wait 10 minutes.")
     return form_page(request, form, "Forgot password", "Send my code")
@@ -108,7 +108,7 @@ def log_in(request):
     form = forms.LoginForm(request.POST or None)
     if form.is_valid():
         reg_no = form.cleaned_data["reg_no"]
-        if services.is_locked(reg_no):
+        if services.is_locked(reg_no, client_ip(request)):
             form.add_error(None, "Too many failed tries. Wait 10 minutes.")
         else:
             user = authenticate(request, username=reg_no,
@@ -119,7 +119,7 @@ def log_in(request):
                 return redirect("accounts:voters" if user.role == "admin"
                                 else "voting:dashboard" if user.role == "voter"
                                 else "results:turnout")
-            services.record_failure(reg_no)
+            services.record_failure(reg_no, client_ip(request))
             form.add_error(None, "Wrong registration number or password.")
     return form_page(request, form, "Log in", "Log in", forgot=True)
 
@@ -237,7 +237,7 @@ def change_email(request):
         if services.send_code(request.user, "email", to=email):
             request.session["new_email"] = email
             return redirect("accounts:confirm_email")
-        form.add_error(None, "Please wait before asking for another code.")
+        form.add_error(None, "We could not send a code. Wait a minute and try again.")
     return form_page(request, form, "Change email", "Send code")
 
 
