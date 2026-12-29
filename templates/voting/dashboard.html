@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Open elections</h1>
+{% for e in elections %}
+  <h2 class="h4">{{ e.title }}</h2>
+  <p class="mu">Closes {{ e.end_time }}. Voting is not available yet.</p>
+  <div class="grid">
+    {% for p in e.positions.all %}<article class="card"><h3>{{ p.title }}</h3>
+      {% for c in p.candidates.all %}<p>{{ c.full_name }}</p>{% endfor %}</article>{% endfor %}
+  </div>
+{% empty %}<p>No election is open right now.</p>{% endfor %}
+{% endblock %}

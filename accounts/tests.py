@@ -75,7 +75,7 @@ class AccountTests(TestCase):
         self.client.post("/set-password/", {"new_password1": self.PASSWORD,
                                             "new_password2": self.PASSWORD})
         response = self.client.post("/login/", {"reg_no": "t/1", "password": self.PASSWORD})
-        self.assertRedirects(response, "/profile/")
+        self.assertRedirects(response, "/vote/")
         self.assertEqual(self.client.get("/manage/voters/").status_code, 403)
 
     def test_not_on_list_and_duplicate_sign_up(self):

@@ -93,3 +93,14 @@ input:focus,textarea:focus,select:focus{border-color:var(--ac);outline:2px solid
  .table td{display:flex;justify-content:flex-end;gap:16px;border:0;padding:4px 8px;text-align:right;overflow-wrap:anywhere}
  .table td[data-label]::before{content:attr(data-label);color:var(--mu);margin-right:auto}
 }
+
+/* Header must not cover titles; footer stays at the bottom */
+body{display:flex;flex-direction:column;min-height:100vh}
+main.w{flex:1;width:100%;padding-top:72px}.foot{margin-top:64px}
+.narrow h2{margin-top:0}main a:not(.btn){color:var(--ac)}
+.burger{width:52px;height:48px;font-size:28px;line-height:1;padding:0}
+@media(max-width:760px){
+ #nv.open{align-items:stretch;gap:8px;padding:14px 20px 20px;max-height:calc(100vh - 64px);overflow-y:auto}
+ .nav nav a,#nv button{display:block;width:100%;font-size:20px;text-align:left;padding:14px 16px;border:1px solid var(--bd);border-radius:14px;background:var(--sf);color:var(--tx)}
+ .nav nav a.on{border-color:var(--ac)}.nav nav a.on::after{display:none}
+}

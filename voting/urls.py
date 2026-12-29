@@ -1,4 +1,7 @@
-"""URLs for voting (added in a later phase)."""
+"""Voter URLs."""
+from django.urls import path
+
+from . import views
 
 app_name = "voting"
-urlpatterns = []
+urlpatterns = [path("", views.dashboard, name="dashboard")]

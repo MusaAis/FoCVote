@@ -117,6 +117,7 @@ def log_in(request):
                 services.clear_failures(reg_no)
                 login(request, user)
                 return redirect("accounts:voters" if user.role == "admin"
+                                else "voting:dashboard" if user.role == "voter"
                                 else "accounts:profile")
             services.record_failure(reg_no)
             form.add_error(None, "Wrong registration number or password.")
