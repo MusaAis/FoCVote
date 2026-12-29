@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="narrow">
-  <h1>My profile</h1>
-  <p>{{ voter.full_name }}<br>{{ user.reg_no }}<br>{{ user.email }}<br>{% if voter %}Level {{ voter.level }}{% endif %}</p>
-  <h2 class="h5">Change password</h2>
-  <form method="post" novalidate>{% csrf_token %}{% include "fields.html" %}<button class="btn btn-success">Change password</button></form>
+  <h1>{{ voter.full_name|default:"My profile" }}</h1>
+  <p>{{ user.reg_no }}{% if voter %}<br>Level {{ voter.level }}{% endif %}<br>{{ user.email }}</p>
+  <a href="{% url 'accounts:change_email' %}">Change email</a>
 </div>
-<p><a href="{% url 'accounts:change_email' %}">Change email</a></p>
+<div class="narrow">
+  <h2 class="h5">Change password</h2>
+  <form method="post" novalidate>{% csrf_token %}{% include "fields.html" %}<button class="btn btn-success w-100">Change password</button></form>
+</div>
 {% endblock %}
