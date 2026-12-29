@@ -23,3 +23,8 @@
 - **AI (Claude) generated:** ballot and one-vote transaction, turnout, tally, publish, CSV, audit log, observer pages, tests.
 - **Verified:** tests run by the AI on SQLite only.
 - **Humans must review:** run tests on MySQL, hold a mock election, check the tally by hand, read voting/services.py.
+
+## 2026-12-30: Verification of Phases 4 and 5
+
+- **Verified by AI:** 23 tests on MySQL 8; a mock election over HTTPS (230 voters, double submits, polls closed mid-voting, tally matched an independent count); page screenshots at 375 px in Chromium.
+- **Still for humans:** mock election on real phones against the deployed server, with a hand count.
