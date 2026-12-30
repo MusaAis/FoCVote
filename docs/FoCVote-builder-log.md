@@ -118,3 +118,10 @@ The full list is in `docs/DECISIONS.md`. The ones that matter most:
 2. Fix what it finds and add a test for each bug.
 3. Each module owner reads their code and `docs/MODULES.md`.
 4. Course deliverables still to do by the team: final report, slides, sprint reports, reflections.
+
+## Update, 30 December 2026: usability fixes
+
+- Add election page takes positions, candidates and pictures; committee election pages show turnout, candidate details and agents.
+- Accounts are grouped into Voters, Committee, Agents and Old accounts.
+- No Vote button for accounts that are not on the voter list. A chair or member who is on the list still votes.
+- Removed the PythonAnywhere notes. Tests run on SQLite only for this update.

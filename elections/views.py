@@ -6,7 +6,8 @@ from django.views.decorators.http import require_POST
 
 from accounts.views import form_page
 from committee.permissions import chair_required, committee_required
-from results.services import log
+from agents.models import Agent
+from results.services import log, turnout
 
 from . import forms, services
 from .models import Candidate, Election, Position
@@ -27,14 +28,25 @@ def election_of(item):
 def election_list(request):
     """All elections."""
     return render(request, "elections/list.html",
-                  {"elections": Election.objects.order_by("-start_time")})
+                  {"elections": Election.objects.order_by("-start_time")
+                   .prefetch_related("positions__candidates")})
 
 
 @committee_required
 def detail(request, pk):
     """One election with its positions and candidates."""
     election = get_object_or_404(Election, pk=pk)
-    return render(request, "elections/detail.html", {"election": election})
+    positions = list(election.positions.prefetch_related("candidates"))
+    agents = dict(Agent.objects.filter(candidate__position__election=election)
+                  .values_list("candidate_id", "reg_no"))
+    for position in positions:
+        position.people = list(position.candidates.all())
+        for person in position.people:
+            person.agent_reg = agents.get(person.pk)
+    stats = None if election.status == "draft" else turnout(election)
+    return render(request, "elections/detail.html", {
+        "election": election, "positions": positions, "stats": stats,
+        "total": sum(len(p.people) for p in positions)})
 
 
 @committee_required
@@ -87,3 +99,16 @@ def poll(request, pk, action):
     except ValidationError as error:
         messages.error(request, error.messages[0])
     return redirect("elections:detail", pk)
+
+
+@committee_required
+def add_election(request):
+    """Create a draft election and, optionally, its candidates in one go."""
+    post, files = request.POST or None, request.FILES or None
+    form = forms.ElectionForm(post, files)
+    rows = forms.CandidateRows(post, files, prefix="c")
+    if post and all([form.is_valid(), rows.is_valid()]):
+        election = services.create_election(form, rows)
+        messages.success(request, "Election saved as a draft.")
+        return redirect("elections:detail", election.pk)
+    return render(request, "elections/add.html", {"form": form, "rows": rows})

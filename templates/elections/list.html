@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
+{% include "committee/_menu.html" %}
 <h1>Elections</h1>
 <p><a class="btn btn-success" href="{% url 'elections:election_add' %}">Add election</a></p>
-<ul class="list-group">
-  {% for e in elections %}<li class="list-group-item"><a href="{% url 'elections:detail' e.pk %}">{{ e.title }}</a> ({{ e.get_status_display }})</li>
-  {% empty %}<li class="list-group-item">No elections yet.</li>{% endfor %}
-</ul>
+<div class="stack">{% for e in elections %}<a class="card link" href="{% url 'elections:detail' e.pk %}">
+  <div class="top"><b>{{ e.title }}</b><span class="status is-{{ e.status }}">{{ e.get_status_display }}</span></div>
+  <span class="mu">{{ e.start_time }} to {{ e.end_time }}</span>
+  {% for p in e.positions.all %}<p><b>{{ p.title }}:</b> {% for c in p.candidates.all %}{{ c.full_name }}{% if not forloop.last %}, {% endif %}{% empty %}no candidates yet{% endfor %}</p>{% endfor %}
+</a>{% empty %}<p>No elections yet.</p>{% endfor %}</div>
 {% endblock %}

@@ -228,7 +228,7 @@ Role checks on every view (use decorators or mixins). A voter must never reach a
 ### Phase 8: Documentation and handover
 - `README.md` (setup, run, seed, test, deploy), `docs/ARCHITECTURE.md` (short overview and folder map), `docs/USER_GUIDE.md` (voter and admin steps), `docs/DECISIONS.md`, `docs/AI_USAGE_LOG.md`
 - A short **module guide** in `docs/MODULES.md`: for each app, list its files, what each file does, and 5 questions a student could be asked about it
-- Deployment notes for a free Python host with MySQL and HTTPS (for example PythonAnywhere)
+- Setup guide in the README (local, and the Ubuntu server)
 - **Done when:** a beginner can clone the repo and run the project by following the README
 
 ## 10. Coding rules

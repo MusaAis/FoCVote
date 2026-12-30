@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}FoCVote{% endblock %}</title>
   <link rel="icon" href="{% static 'images/nacos.jpg' %}">
-  <link href="{% static 'css/style.css' %}?v=9" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}?v=10" rel="stylesheet">
   <script>try { if (localStorage.t) document.documentElement.dataset.t = localStorage.t; } catch (e) {}</script>
 </head>
 <body data-now="{% now 'U' %}">
@@ -38,6 +38,6 @@
       t.querySelectorAll('tr').forEach(r => r.querySelectorAll('td:not([colspan])').forEach((c, i) => c.dataset.label = heads[i] || ''));
     });
   </script>
-  <script src="{% static 'js/site.js' %}?v=9"></script>
+  <script src="{% static 'js/site.js' %}?v=10"></script>
 </body>
 </html>

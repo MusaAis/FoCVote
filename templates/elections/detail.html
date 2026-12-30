@@ -3,6 +3,8 @@
 <h1>{{ election.title }}</h1>
 <p>{{ election.get_status_display }} · {{ election.start_time }} to {{ election.end_time }}</p>
 <p>{{ election.description }}</p>
+<p class="mu">{{ positions|length }} position{{ positions|length|pluralize }}, {{ total }} candidate{{ total|pluralize }}</p>
+{% if stats %}<div class="narrow">{% include "results/_stats.html" with s=stats %}</div>{% endif %}
 {% if election.status == "closed" or election.status == "published" %}<p><a class="btn" href="{% url 'results:results' election.pk %}">{% if election.status == "closed" %}See the count{% else %}See results{% endif %}</a></p>{% endif %}
 {% if election.status == "draft" %}
   <p><a href="{% url 'elections:election_edit' election.pk %}">Edit</a> · <a href="{% url 'elections:election_delete' election.pk %}">Delete</a> · <a href="{% url 'elections:position_add' election.pk %}">Add position</a></p>
@@ -10,12 +12,13 @@
 {% elif election.status == "open" and is_chair %}
   <form method="post" action="{% url 'elections:close' election.pk %}">{% csrf_token %}<button class="btn btn-danger">Close polls (cannot be reopened)</button></form>
 {% endif %}
-{% for p in election.positions.all %}
+{% for p in positions %}
   <h2 class="h4 mt-4">{{ p.title }}</h2>
   {% if election.status == "draft" %}<p><a href="{% url 'elections:candidate_add' p.pk %}">Add candidate</a> · <a href="{% url 'elections:position_edit' p.pk %}">Edit</a> · <a href="{% url 'elections:position_delete' p.pk %}">Delete</a></p>{% endif %}
   <ul class="list-group">
-    {% for c in p.candidates.all %}<li class="list-group-item">
-      {% if c.photo %}<img src="{{ c.photo.url }}" alt="" width="48" height="48" class="rounded me-2">{% endif %}{{ c.full_name }}
+    {% for c in p.people %}<li class="list-group-item">
+      {% if c.photo %}<img src="{{ c.photo.url }}" alt="" width="48" height="48" class="rounded me-2">{% endif %}<b>{{ c.full_name }}</b>{% if c.reg_no %} <span class="mu">{{ c.reg_no }}</span>{% endif %}
+      {% if c.manifesto %}<p class="mu">{{ c.manifesto }}</p>{% endif %}<p class="mu">{% if c.agent_reg %}Agent: {{ c.agent_reg }}{% else %}No agent{% endif %}</p>
       {% if election.status == "draft" %}<a class="ms-2" href="{% url 'elections:candidate_edit' c.pk %}">Edit</a> <a href="{% url 'elections:candidate_delete' c.pk %}">Delete</a>{% endif %}
     </li>{% empty %}<li class="list-group-item">No candidates yet.</li>{% endfor %}
   </ul>

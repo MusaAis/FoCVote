@@ -11,6 +11,7 @@ from django.views.decorators.http import require_POST
 from committee.permissions import committee_required
 from committee.services import active_members, is_member_reg_no, membership
 
+from agents.models import Agent
 from . import forms, services
 from .models import User, VoterList
 
@@ -162,7 +163,7 @@ def upload(request):
     """Preview a CSV, then import the good rows on confirmation."""
     if request.method == "POST" and "confirm" in request.POST:
         count = services.import_rows(request.session.pop("rows", []))
-        messages.success(request, f"{count} students imported.")
+        messages.success(request, f"{count} student(s) imported.")
         return redirect("accounts:voters")
     form = forms.UploadForm(request.POST or None, request.FILES or None)
     rows, errors = [], []
@@ -199,14 +200,28 @@ def voter_delete(request, pk):
 
 @committee_required
 def users(request):
-    """Search accounts."""
+    """Search accounts, one group at a time."""
     q = request.GET.get("q", "").strip()
-    found = User.objects.exclude(role="sysadmin").filter(
-        Q(reg_no__icontains=q) | Q(email__icontains=q)).order_by("reg_no")
-    page = Paginator(found, 50).get_page(request.GET.get("page"))
+    seated = list(active_members().values_list("user_id", flat=True))
+    agents = Agent.objects.values("reg_no")
+    everyone = User.objects.exclude(role="sysadmin")
+    voting = everyone.filter(role="voter")
+    groups = {
+        "voters": ("Voters", voting.exclude(pk__in=seated).exclude(reg_no__in=agents)),
+        "committee": ("Committee", everyone.filter(pk__in=seated)),
+        "agents": ("Agents", voting.filter(reg_no__in=agents)),
+        "old": ("Old accounts", everyone.exclude(role="voter").exclude(pk__in=seated)),
+    }
+    show = request.GET.get("show") if request.GET.get("show") in groups else "voters"
+    found = groups[show][1].filter(Q(reg_no__icontains=q) | Q(email__icontains=q))
+    page = Paginator(found.order_by("reg_no"), 50).get_page(request.GET.get("page"))
+    names = dict(VoterList.objects.filter(reg_no__in=[u.reg_no for u in page])
+                 .values_list("reg_no", "full_name"))
+    for user in page:
+        user.name = names.get(user.reg_no, "Not on the voter list")
     return render(request, "accounts/users.html", {
-        "page": page, "q": q,
-        "seated": set(active_members().values_list("user_id", flat=True))})
+        "page": page, "q": q, "show": show, "seated": set(seated),
+        "tabs": [(key, label, group.count()) for key, (label, group) in groups.items()]})
 
 
 @committee_required

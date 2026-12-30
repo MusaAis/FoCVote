@@ -150,3 +150,6 @@ form.inline{display:flex;gap:10px;flex-wrap:wrap}form.inline input{flex:1;min-wi
 /* Committee menu and dashboards */
 .sub{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin-top:8px}.sub a{flex:none;border:1px solid var(--bd);border-radius:999px;padding:6px 14px;font-size:14px;text-decoration:none;color:var(--mu)!important}.sub a.on{border-color:var(--ac);color:var(--tx)!important}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:720px}.num{font-size:36px;line-height:1.1;font-variant-numeric:tabular-nums}
+
+input[type=datetime-local]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:50px}
+input::-webkit-date-and-time-value{text-align:left}

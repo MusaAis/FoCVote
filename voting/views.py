@@ -6,6 +6,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
+from accounts.models import VoterList
 from elections.models import Election
 
 from . import services
@@ -21,12 +22,13 @@ def dashboard(request):
     now = timezone.now()
     elections = [e for e in Election.objects.order_by("-start_time")
                  if e.status != "draft" or (e.start_time > now and services.is_ready(e))]
+    listed = VoterList.objects.filter(reg_no=request.user.reg_no).exists()
     for e in elections:
         e.voted = e.pk in voted
         e.early = e.status == "open" and now < e.start_time
         e.ended = e.status == "open" and now >= e.end_time
-        e.can_vote = e.status == "open" and not (e.voted or e.early or e.ended)
-    return render(request, "voting/dashboard.html", {"elections": elections})
+        e.can_vote = listed and e.status == "open" and not (e.voted or e.early or e.ended)
+    return render(request, "voting/dashboard.html", {"elections": elections, "listed": listed})
 
 
 @never_cache

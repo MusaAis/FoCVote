@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Voter accounts</h1>
-<p class="mu">To accredit a candidate’s agent, go to <a href="{% url 'agents:list' %}">Agents</a>.</p>
-{% include "search.html" %}
-<div class="table-responsive"><table class="table">
-  <tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th></tr>
-  {% for u in page %}<tr><td>{{ u.reg_no }}</td><td>{{ u.email }}</td><td>{{ u.get_role_display }}</td>
-    <td>{% if not u.has_usable_password %}Pending{% elif u.pk in seated %}Committee{% elif u.role != "voter" %}Disabled{% else %}
-      <form method="post" action="{% url 'accounts:toggle_user' u.pk %}">{% csrf_token %}{{ u.is_active|yesno:"Active,Disabled" }}
-      <button class="btn ghost small">{{ u.is_active|yesno:"Disable,Enable" }}</button></form>{% endif %}</td></tr>
-  {% endfor %}
-</table></div>
-{% include "pages.html" %}
+{% include "committee/_menu.html" %}
+<h1>Accounts</h1>
+<nav class="sub" aria-label="Account groups">{% for key, label, n in tabs %}<a href="?show={{ key }}" {% if key == show %}class="on" aria-current="page"{% endif %}>{{ label }} ({{ n }})</a>{% endfor %}</nav>
+<p class="mu">These are people who have signed up. Everyone allowed to sign up is on the <a href="{% url 'accounts:voters' %}">voter list</a>.</p>
+<form class="d-flex gap-2 mb-3"><input type="hidden" name="show" value="{{ show }}"><input class="form-control" name="q" value="{{ q }}" aria-label="Search" placeholder="Registration number or email"><button class="btn btn-outline-primary">Search</button></form>
+<table class="table"><tr><th>Name</th><th>Reg. number</th><th>Email</th><th>Status</th></tr>
+{% for u in page %}<tr><td>{{ u.name }}</td><td>{{ u.reg_no }}</td><td>{{ u.email }}</td>
+  <td>{% if not u.has_usable_password %}Pending{% elif u.pk in seated %}Committee{% elif u.role != "voter" %}Disabled{% else %}
+    <form method="post" action="{% url 'accounts:toggle_user' u.pk %}">{% csrf_token %}{{ u.is_active|yesno:"Active,Disabled" }}
+    <button class="btn ghost small">{{ u.is_active|yesno:"Disable,Enable" }}</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="4">No accounts in this group.</td></tr>{% endfor %}</table>
+{% if page.paginator.num_pages > 1 %}<p>{% if page.has_previous %}<a href="?show={{ show }}&q={{ q|urlencode }}&page={{ page.previous_page_number }}">Previous</a> {% endif %}Page {{ page.number }} of {{ page.paginator.num_pages }}{% if page.has_next %} <a href="?show={{ show }}&q={{ q|urlencode }}&page={{ page.next_page_number }}">Next</a>{% endif %}</p>{% endif %}
 {% endblock %}

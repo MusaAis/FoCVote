@@ -34,3 +34,19 @@ def close_polls(pk):
         status=Election.Status.CLOSED)
     if not changed:
         raise ValidationError("Only an open election can be closed.")
+
+
+@transaction.atomic
+def create_election(form, rows):
+    """Save the election, then each filled-in candidate row under its position."""
+    election = form.save()
+    for row in rows:
+        if not row.has_changed():
+            continue
+        title = row.cleaned_data["position"]
+        position = (election.positions.filter(title__iexact=title).first()
+                    or election.positions.create(title=title))
+        candidate = row.save(commit=False)
+        candidate.position = position
+        candidate.save()
+    return election

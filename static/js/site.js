@@ -151,3 +151,16 @@ addEventListener('pageshow', () => {
   document.querySelectorAll('form[data-sent]').forEach(f => delete f.dataset.sent);
   document.querySelectorAll('.busy').forEach(b => b.classList.remove('busy'));
 });
+
+// New election page: add one more candidate block.
+(function () {
+  var more = document.getElementById('more');
+  if (!more) return;
+  more.addEventListener('click', function () {
+    var total = document.getElementById('id_c-TOTAL_FORMS');
+    if (+total.value >= 30) return;
+    var html = document.getElementById('row').innerHTML.replace(/__prefix__/g, total.value);
+    document.getElementById('rows').insertAdjacentHTML('beforeend', html);
+    total.value = +total.value + 1;
+  });
+})();

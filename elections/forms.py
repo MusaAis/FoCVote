@@ -47,6 +47,7 @@ class CandidateForm(forms.ModelForm):
     class Meta:
         model = Candidate
         fields = ["full_name", "reg_no", "manifesto", "photo"]
+        labels = {"reg_no": "Registration number (optional)", "photo": "Picture (optional)"}
 
     def clean_reg_no(self):
         """A committee member runs the election, so cannot stand in it."""
@@ -62,3 +63,13 @@ class CandidateForm(forms.ModelForm):
         if photo and photo.size > 2_000_000:
             raise forms.ValidationError("The photo must be smaller than 2 MB.")
         return photo
+
+
+class SetupRowForm(CandidateForm):
+    """One candidate on the new-election page, with the position they stand for."""
+
+    position = forms.CharField(max_length=100, label="Position (for example President)")
+    field_order = ["position", "full_name", "reg_no", "manifesto", "photo"]
+
+
+CandidateRows = forms.formset_factory(SetupRowForm, extra=2, max_num=30, validate_max=True)

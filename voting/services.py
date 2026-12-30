@@ -20,7 +20,7 @@ def check_can_vote(user, election):
     now = timezone.now()
     if not (user.is_authenticated and user.is_active and user.role == "voter"
             and VoterList.objects.filter(reg_no=user.reg_no).exists()):
-        raise ValidationError("Your account cannot vote.")
+        raise ValidationError("This account is not on the voter list, so it cannot vote.")
     if election.status != Election.Status.OPEN or not election.start_time <= now < election.end_time:
         raise ValidationError("This election is closed.")
     if VoteStatus.objects.filter(user=user, election=election).exists():

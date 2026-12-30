@@ -51,3 +51,8 @@
 
 - **AI (Claude) generated:** README, user guide, module guide, folder map, mock election plan and test voter file.
 - **Humans must review:** follow the README on a team laptop; check the guide against the live screens; learn the module answers in your own words.
+
+## 2026-12-30: usability fixes
+
+- **AI (Claude) generated:** election setup page, account groups, election details, wording and README fixes, tests.
+- **Humans must review:** add an election with pictures on a phone; run the tests on MySQL.

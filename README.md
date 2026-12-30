@@ -84,13 +84,3 @@ sudo mysql focvote < ~/focvote-backup.sql    # restore: replaces the current dat
 ```
 
 Back up before polls open and after they close. Candidate photos are in `media/` and need copying separately.
-
-## Deploy on a free Python host
-
-The course brief suggests PythonAnywhere. Note that [free accounts created from January 2026 have no MySQL](https://help.pythonanywhere.com/pages/FreeAccountsFeatures/), so MySQL needs a paid plan or an older account. These steps have not been tried by the team:
-
-1. Clone the project in a console, make a virtual environment and install the requirements.
-2. Create the MySQL database, then a `.env` with `DEBUG=False`, a new `SECRET_KEY`, `ALLOWED_HOSTS=yourname.pythonanywhere.com`, `CSRF_TRUSTED_ORIGINS=https://yourname.pythonanywhere.com`, the `DB_*` and `EMAIL_*` values, and `ORIGIN_SECRET` empty.
-3. Run `migrate`, `collectstatic` and `createsysadmin`.
-4. In the Web tab, point the WSGI file at `config.wsgi`, map the static and media folders, and turn on HTTPS.
-5. Check that the host lets your account send email through your SMTP server.
