@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% block content %}
-{% include "committee/_menu.html" %}
 <h1>Add election</h1>
 <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
 <div class="narrow">{% include "fields.html" %}</div>

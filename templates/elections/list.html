@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% block content %}
-{% include "committee/_menu.html" %}
 <h1>Elections</h1>
 <p><a class="btn btn-success" href="{% url 'elections:election_add' %}">Add election</a></p>
 <div class="stack">{% for e in elections %}<a class="card link" href="{% url 'elections:detail' e.pk %}">

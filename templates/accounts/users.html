@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% block content %}
-{% include "committee/_menu.html" %}
 <h1>Accounts</h1>
 <nav class="sub" aria-label="Account groups">{% for key, label, n in tabs %}<a href="?show={{ key }}" {% if key == show %}class="on" aria-current="page"{% endif %}>{{ label }} ({{ n }})</a>{% endfor %}</nav>
 <p class="mu">These are people who have signed up. Everyone allowed to sign up is on the <a href="{% url 'accounts:voters' %}">voter list</a>.</p>
