@@ -3,6 +3,7 @@
 <h1>{{ election.title }}</h1>
 <p>{{ election.get_status_display }} · {{ election.start_time }} to {{ election.end_time }}</p>
 <p>{{ election.description }}</p>
+{% if election.status == "closed" or election.status == "published" %}<p><a class="btn" href="{% url 'results:results' election.pk %}">{% if election.status == "closed" %}See the count{% else %}See results{% endif %}</a></p>{% endif %}
 {% if election.status == "draft" %}
   <p><a href="{% url 'elections:election_edit' election.pk %}">Edit</a> · <a href="{% url 'elections:election_delete' election.pk %}">Delete</a> · <a href="{% url 'elections:position_add' election.pk %}">Add position</a></p>
   {% if is_chair %}<form method="post" action="{% url 'elections:open' election.pk %}">{% csrf_token %}<button class="btn btn-success">Open polls (locks the election)</button></form>{% else %}<p class="mu">The chair opens the polls.</p>{% endif %}

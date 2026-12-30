@@ -28,7 +28,7 @@ Read `docs/FoCVote-builder-log.md` first and update it after every build.
 - [x] 5 Results and audit
 - [x] 6 Polish and mobile (live turnout, countdowns and smooth page changes added since)
 - [x] 7 Security and hardening
-- [ ] 8 Documentation and handover
+- [x] 8 Documentation and handover
 
 **Also done**
 - [x] Candidates' agents (`agents/` app): accreditation, agent desk, reports, result sign-off. Replaces password-based observer accounts
@@ -36,7 +36,7 @@ Read `docs/FoCVote-builder-log.md` first and update it after every build.
 - [x] Gmail SMTP sends the codes (settings in `.env` on the server)
 - [x] Design follows github.com/MusaAis/MusaAli in NACOS green; own CSS, no Bootstrap (keep `static/css/style.css` classes)
 
-Phases 1 to 7 passed tests on MySQL 8; the agent and turnout changes are tested on SQLite only. A mock election on real phones remains. Do not rebuild finished phases. Next is **Phase 8**.
+Phases 1 to 7 passed tests on MySQL 8; the agent and turnout changes are tested on SQLite only. A mock election on real phones remains. Do not rebuild finished phases. All phases are written; next is the mock election in `docs/testing/MOCK_ELECTION.md`.
 
 ## 1. Project summary
 
@@ -272,4 +272,4 @@ Role checks on every view (use decorators or mixins). A voter must never reach a
 
 ## 13. Start now
 
-Continue with **Phase 8: Documentation and handover**. Stop at the end of the phase and wait.
+Help run the mock election and fix what it finds. Do not add features unasked.

@@ -46,3 +46,8 @@
 - **AI (Claude) generated:** the committee app, permission decorators, migrations, system and committee pages, `createsysadmin`, tests and documents.
 - **Verified by the AI:** 54 tests on SQLite and MySQL 8; phone-width screenshots.
 - **Humans must review:** committee/services.py and permissions.py, the migration on a copy of real data, and the manual role checks on the deployed server.
+
+## 2026-12-30: Phase 8 documentation
+
+- **AI (Claude) generated:** README, user guide, module guide, folder map, mock election plan and test voter file.
+- **Humans must review:** follow the README on a team laptop; check the guide against the live screens; learn the module answers in your own words.

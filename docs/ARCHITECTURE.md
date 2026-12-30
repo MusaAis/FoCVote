@@ -1,5 +1,18 @@
 <!-- From FoCVote-Architecture-and-Design.docx. Roles in detail: PERMISSIONS.md. -->
 
+## Folder map
+
+| Folder | Holds |
+|---|---|
+| `config/` | Settings and URL map |
+| `accounts/`, `elections/`, `voting/`, `results/`, `agents/`, `committee/` | One module each, see MODULES.md |
+| `templates/`, `static/` | Pages, styles, scripts |
+| `tests/` | Tests across modules |
+| `deploy/` | Server and Vercel scripts |
+| `docs/` | These documents |
+
+The full design follows.
+
 System Architecture and Design: Online Voting System
 
 FUD-CSC323 · Agile Development Team Project · Faculty of Computing

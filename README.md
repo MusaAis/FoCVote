@@ -1,20 +1,30 @@
 # FoCVote
 
-Online voting for Faculty of Computing association elections.
+Online voting for Faculty of Computing association elections (FUD-CSC323). Django, MySQL 8 (SQLite for development), plain HTML, CSS and JavaScript.
 
-## Setup on Windows
+| Read | For |
+|---|---|
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Using the system, by role |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Design and folder map |
+| [docs/MODULES.md](docs/MODULES.md) | Each app and questions to revise |
+| [docs/PERMISSIONS.md](docs/PERMISSIONS.md) | Who can do what |
+| [docs/testing/MOCK_ELECTION.md](docs/testing/MOCK_ELECTION.md) | Testing with students |
 
-1. Install Python 3.12 from python.org (tick **Add Python to PATH**).
-2. Open Command Prompt in this folder and run:
+## Run it on Windows
+
+1. Install Python 3.12 from python.org (tick **Add Python to PATH**) and Git.
+2. In Command Prompt:
 
 ```
+git clone https://github.com/MusaAis/FoCVote.git
+cd FoCVote
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
 copy .env.example .env
 ```
 
-3. Open `.env` in Notepad. Set `SECRET_KEY` and `DEMO_PASSWORD`.
+3. Open `.env` in Notepad. Set `SECRET_KEY` (any long random text) and `DEMO_PASSWORD` (12 characters or more).
 4. Run:
 
 ```
@@ -23,11 +33,13 @@ python manage.py seed_demo
 python manage.py runserver
 ```
 
-5. Open http://127.0.0.1:8000. Run tests with `python manage.py test`.
+5. Open http://127.0.0.1:8000.
+
+On Ubuntu or macOS use `source .venv/bin/activate` and `cp .env.example .env`. If `mysqlclient` fails to install on Ubuntu, first run `sudo apt install python3-dev build-essential pkg-config libmysqlclient-dev`.
 
 ## Demo accounts (local use only)
 
-`seed_demo` uses the `DEMO_PASSWORD` in your `.env` (12 characters or more). No password is stored in the code.
+All use your `DEMO_PASSWORD`.
 
 | Login | Who |
 |---|---|
@@ -35,18 +47,15 @@ python manage.py runserver
 | `DEMO/CSC/001` | Committee chair |
 | `DEMO/CSC/002`, `DEMO/CSC/003` | Committee members |
 
-Assign a demo voter as a candidate's agent under **Committee, Agents**.
+Sign up any other number from `DEMO/CSC/004` to `030`. With the default settings the emailed code is printed in the terminal.
 
-## Create the system administrator and appoint a committee
+## Run the tests
 
-1. On the server run `python manage.py createsysadmin` (username, email, password of 12 characters or more).
-2. Students sign up as normal voters.
-3. Log in as the system administrator. Under **Appointments**, appoint members and set one chair.
-4. The committee loads the voter list, creates the election and accredits agents. Only the chair opens, closes and publishes.
+```
+python manage.py test
+```
 
-## Using MySQL 8 (optional)
-
-In MySQL, create the database and a user:
+## Use MySQL 8 (optional)
 
 ```
 CREATE DATABASE focvote CHARACTER SET utf8mb4;
@@ -55,33 +64,33 @@ GRANT ALL ON focvote.* TO 'focvote'@'localhost';
 GRANT ALL ON test_focvote.* TO 'focvote'@'localhost';
 ```
 
-Then set `DB_ENGINE=mysql` and `DB_PASSWORD` in `.env`, and run step 4 again.
+Set `DB_ENGINE=mysql` and `DB_PASSWORD` in `.env`, then migrate again.
 
-## Setup on Ubuntu (Oracle Cloud VM)
+## Deploy on an Ubuntu server (how the live site runs)
 
-On the server, in the folder holding the zip:
+1. Clone the project on the server and run `bash deploy/setup_vm.sh`. It installs MySQL, gunicorn, nginx and an HTTPS certificate.
+2. Put the SMTP settings in `.env` (see `.env.example`) and restart: `sudo systemctl restart focvote`.
+3. Create the system administrator: `.venv/bin/python manage.py createsysadmin`.
+4. For the `.vercel.app` address: create a Vercel project with **Root Directory** `deploy/vercel`, after putting your server's address in `deploy/vercel/vercel.json`.
+5. Lock the server to that address with `bash deploy/lock_vercel.sh` and follow its three steps.
 
-```
-sudo apt update
-sudo apt install -y python3-venv python3-dev build-essential pkg-config default-libmysqlclient-dev unzip
-unzip FoCVote-phase1.zip
-cd voting-system
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-nano .env    # set SECRET_KEY and DEMO_PASSWORD
-python manage.py migrate
-python manage.py makemigrations --check --dry-run
-python manage.py seed_demo
-python manage.py test
-python manage.py runserver 127.0.0.1:8000
-```
+Update a running server with `bash deploy/update.sh`.
 
-To view it, run this on your own computer, then open http://127.0.0.1:8000:
+### Back up and restore
 
 ```
-ssh -L 8000:127.0.0.1:8000 ubuntu@YOUR_SERVER_IP
+sudo mysqldump --single-transaction --no-tablespaces focvote > ~/focvote-backup.sql
+sudo mysql focvote < ~/focvote-backup.sql    # restore: replaces the current data
 ```
 
-This development server is not for public use, so do not open port 8000 to the internet.
+Back up before polls open and after they close. Candidate photos are in `media/` and need copying separately.
+
+## Deploy on a free Python host
+
+The course brief suggests PythonAnywhere. Note that [free accounts created from January 2026 have no MySQL](https://help.pythonanywhere.com/pages/FreeAccountsFeatures/), so MySQL needs a paid plan or an older account. These steps have not been tried by the team:
+
+1. Clone the project in a console, make a virtual environment and install the requirements.
+2. Create the MySQL database, then a `.env` with `DEBUG=False`, a new `SECRET_KEY`, `ALLOWED_HOSTS=yourname.pythonanywhere.com`, `CSRF_TRUSTED_ORIGINS=https://yourname.pythonanywhere.com`, the `DB_*` and `EMAIL_*` values, and `ORIGIN_SECRET` empty.
+3. Run `migrate`, `collectstatic` and `createsysadmin`.
+4. In the Web tab, point the WSGI file at `config.wsgi`, map the static and media folders, and turn on HTTPS.
+5. Check that the host lets your account send email through your SMTP server.

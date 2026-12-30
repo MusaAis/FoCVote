@@ -60,7 +60,8 @@ Draft, open (manual), closed (manual), published (manual). Voting is allowed onl
 | 29 Dec | Phases 6 and 7: error pages, security hardening, proxy secret, checklist |
 | 30 Dec | Restored the earlier design; fixed the Vercel 404 |
 | 30 Dec | Agents, live turnout, countdowns, smoother pages (`f5e72e4`) |
-| 30 Dec | Administrator split into System Administrator and Electoral Committee (this patch) |
+| 30 Dec | Administrator split into System Administrator and Electoral Committee (deployed) |
+| 30 Dec | Phase 8: README, user guide, module guide, mock election plan; results button on the election page |
 
 ### Latest build in detail
 
@@ -113,8 +114,7 @@ The full list is in `docs/DECISIONS.md`. The ones that matter most:
 
 ## 6. What is next
 
-1. Back up the database, apply the patch, run `createsysadmin`.
-2. Appoint real students as members and chair; remove the migrated `ADMIN001` seat.
-3. On phones and the server: log in as each role, try the chair-only buttons and forbidden addresses.
-4. Mock election with a hand count.
-5. Phase 8: `README.md`, `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/MODULES.md`.
+1. Mock election with students: `docs/testing/MOCK_ELECTION.md`.
+2. Fix what it finds and add a test for each bug.
+3. Each module owner reads their code and `docs/MODULES.md`.
+4. Course deliverables still to do by the team: final report, slides, sprint reports, reflections.
