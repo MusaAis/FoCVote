@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Appoint a member</h1>
+<p class="mu">Only students who have signed up are listed. Candidates and agents in unpublished elections are refused.</p>
+<form class="inline stack"><input name="q" value="{{ form.q.value|default:'' }}" aria-label="Registration number or name" placeholder="Registration number or name"><button class="btn">Search</button></form>
+<div class="stack">{% for u in found %}<article class="card"><b>{{ u.name }}</b><span class="mu">{{ u.reg_no }}</span><p><a class="btn small" href="{% url 'committee:appoint_confirm' u.pk %}">Appoint</a></p></article>
+{% empty %}{% if form.q.value %}<p>No registered student matches. They must sign up first.</p>{% endif %}{% endfor %}</div>
+{% endblock %}

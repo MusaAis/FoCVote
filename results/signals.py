@@ -8,7 +8,7 @@ from .services import log
 @receiver(user_logged_in)
 def logged_in(sender, request, user, **kwargs):
     """A successful login."""
-    log(request, "login", user=user)
+    log(request, "sysadmin_login" if user.role == "sysadmin" else "login", user=user)
 
 
 @receiver(user_login_failed)

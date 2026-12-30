@@ -74,3 +74,4 @@ mkdir -p deploy/vercel
 printf '{\n  "rewrites": [{ "source": "/(.*)", "destination": "https://%s/$1" }]\n}\n' "$HOST" > deploy/vercel/vercel.json
 fi
 echo "VM address: https://$HOST"
+echo "Create the system administrator: .venv/bin/python manage.py createsysadmin"

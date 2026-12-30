@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Committee</h1>
+<p class="mu">{% if is_chair %}You are the chair. Only you can open, close and publish.{% else %}You are a committee member. The chair opens, closes and publishes.{% endif %}</p>
+<div class="cards"><div class="card"><b class="num">{{ voters }}</b><span class="mu">registered voters</span></div>
+<a class="card" href="{% url 'agents:list' %}"><b class="num">{{ open_reports }}</b><span class="mu">agent reports to answer</span></a></div>
+<h2 class="h5">Elections</h2>
+<div class="stack">{% for r in rows %}<a class="card" href="{% url 'elections:detail' r.election.pk %}">
+  <div class="top"><b>{{ r.election.title }}</b><span class="status is-{{ r.election.status }}">{{ r.election.get_status_display }}</span></div>
+  <span class="mu">{{ r.voted }} of {{ r.eligible }} voted ({{ r.percent }}%)</span></a>
+{% empty %}<p>No elections yet.</p>{% endfor %}</div>
+{% endblock %}

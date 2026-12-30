@@ -40,3 +40,9 @@
 - **Verified:** tests and phone-width screenshots run by the AI on SQLite only.
 - **Humans must review:** run the tests on MySQL, try the agent flow on real phones, read agents/services.py.
 - Also in this build: voter countdowns and FoCVote-builder-log.md.
+
+## 2026-12-30: System administrator and Electoral Committee
+
+- **AI (Claude) generated:** the committee app, permission decorators, migrations, system and committee pages, `createsysadmin`, tests and documents.
+- **Verified by the AI:** 54 tests on SQLite and MySQL 8; phone-width screenshots.
+- **Humans must review:** committee/services.py and permissions.py, the migration on a copy of real data, and the manual role checks on the deployed server.

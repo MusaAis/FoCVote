@@ -12,6 +12,7 @@ from django.db import IntegrityError
 from django.test import TestCase, override_settings
 from django.utils import timezone
 
+from committee.testing import member
 from accounts import services
 from accounts.models import OTPCode, User, VoterList
 from elections.models import Candidate, Election, Position
@@ -35,7 +36,7 @@ class FoundationTests(TestCase):
         self.seed()
         self.seed()
         counts = [m.objects.count() for m in (User, VoterList, Election, Position, Candidate)]
-        self.assertEqual(counts, [1, 30, 1, 3, 7])
+        self.assertEqual(counts, [4, 30, 1, 3, 7])
 
     def test_second_vote_status_is_rejected(self):
         """The database allows one VoteStatus per user per election."""
@@ -76,7 +77,7 @@ class AccountTests(TestCase):
                                             "new_password2": self.PASSWORD})
         response = self.client.post("/login/", {"reg_no": "t/1", "password": self.PASSWORD})
         self.assertRedirects(response, "/vote/")
-        self.assertEqual(self.client.get("/manage/voters/").status_code, 403)
+        self.assertEqual(self.client.get("/committee/voters/").status_code, 403)
 
     def test_not_on_list_and_duplicate_sign_up(self):
         """Unknown numbers and registered numbers are refused."""
@@ -117,8 +118,7 @@ class AccountTests(TestCase):
 
     def test_admin_pages_open_for_admin(self):
         """Each management page renders."""
-        self.client.force_login(User.objects.create_superuser(
-            "A1", "a@example.com", self.PASSWORD))
-        for url in ("/manage/voters/", "/manage/voters/upload/", "/manage/voters/add/",
-                    "/manage/users/", "/profile/"):
+        self.client.force_login(member("ADMIN", chair=True, listed=False))
+        for url in ("/committee/voters/", "/committee/voters/upload/", "/committee/voters/add/",
+                    "/committee/users/", "/profile/"):
             self.assertEqual(self.client.get(url).status_code, 200, url)

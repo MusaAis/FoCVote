@@ -16,7 +16,9 @@ You are a senior full-stack developer building a complete, working web applicati
 
 ## Current state (30 December 2026)
 
-Read `FoCVote-builder-log.md` first and update it after every build.
+**Roles changed:** the Administrator below is now split into a System Administrator and an Electoral Committee (chair and members). Where this file says "admin" about election work, read "committee"; only the chair opens, closes and publishes. `docs/PERMISSIONS.md` wins over this file on roles.
+
+Read `docs/FoCVote-builder-log.md` first and update it after every build.
 
 **Phases**
 - [x] 1 Foundation

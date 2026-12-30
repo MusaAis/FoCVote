@@ -1,4 +1,4 @@
-"""URLs for sign-up, login, profile and the admin's voter and user pages."""
+"""URLs for sign-up, login, profile and the committee's voter and account pages."""
 from django.urls import path
 
 from . import views
@@ -15,11 +15,11 @@ urlpatterns = [
     path("profile/", views.profile, name="profile"),
     path("profile/email/", views.change_email, name="change_email"),
     path("profile/email/confirm/", views.confirm_email, name="confirm_email"),
-    path("manage/voters/", views.voters, name="voters"),
-    path("manage/voters/upload/", views.upload, name="upload"),
-    path("manage/voters/add/", views.voter_edit, name="voter_add"),
-    path("manage/voters/<int:pk>/", views.voter_edit, name="voter_edit"),
-    path("manage/voters/<int:pk>/delete/", views.voter_delete, name="voter_delete"),
-    path("manage/users/", views.users, name="users"),
-    path("manage/users/<int:pk>/toggle/", views.toggle_user, name="toggle_user"),
+    path("committee/voters/", views.voters, name="voters"),
+    path("committee/voters/upload/", views.upload, name="upload"),
+    path("committee/voters/add/", views.voter_edit, name="voter_add"),
+    path("committee/voters/<int:pk>/", views.voter_edit, name="voter_edit"),
+    path("committee/voters/<int:pk>/delete/", views.voter_delete, name="voter_delete"),
+    path("committee/users/", views.users, name="users"),
+    path("committee/users/<int:pk>/toggle/", views.toggle_user, name="toggle_user"),
 ]

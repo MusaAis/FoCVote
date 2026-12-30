@@ -8,8 +8,10 @@ from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from committee.permissions import committee_required
+from committee.services import active_members, is_member_reg_no, membership
+
 from . import forms, services
-from .decorators import admin_required
 from .models import User, VoterList
 
 
@@ -116,9 +118,11 @@ def log_in(request):
             if user:
                 services.clear_failures(reg_no)
                 login(request, user)
-                return redirect("accounts:voters" if user.role == "admin"
-                                else "voting:dashboard" if user.role == "voter"
-                                else "home")
+                if user.role == "sysadmin":
+                    return redirect("committee:system")
+                if membership(user):
+                    return redirect("committee:dashboard")
+                return redirect("voting:dashboard" if user.role == "voter" else "home")
             services.record_failure(reg_no, client_ip(request))
             form.add_error(None, "Wrong registration number or password.")
     return form_page(request, form, "Log in", "Log in", forgot=True)
@@ -143,7 +147,7 @@ def profile(request):
     return render(request, "accounts/profile.html", {"form": form, "voter": voter})
 
 
-@admin_required
+@committee_required
 def voters(request):
     """Search the voter list."""
     q = request.GET.get("q", "").strip()
@@ -153,7 +157,7 @@ def voters(request):
     return render(request, "accounts/voters.html", {"page": page, "q": q})
 
 
-@admin_required
+@committee_required
 def upload(request):
     """Preview a CSV, then import the good rows on confirmation."""
     if request.method == "POST" and "confirm" in request.POST:
@@ -169,7 +173,7 @@ def upload(request):
                   {"form": form, "rows": rows, "errors": errors})
 
 
-@admin_required
+@committee_required
 def voter_edit(request, pk=None):
     """Add or edit one student."""
     voter = get_object_or_404(VoterList, pk=pk) if pk else None
@@ -181,7 +185,7 @@ def voter_edit(request, pk=None):
     return form_page(request, form, "Edit voter" if pk else "Add voter", "Save voter")
 
 
-@admin_required
+@committee_required
 def voter_delete(request, pk):
     """Confirm, then remove a student from the list."""
     voter = get_object_or_404(VoterList, pk=pk)
@@ -193,22 +197,24 @@ def voter_delete(request, pk):
                      note=f"{voter.full_name} will no longer be eligible to vote.")
 
 
-@admin_required
+@committee_required
 def users(request):
     """Search accounts."""
     q = request.GET.get("q", "").strip()
-    found = User.objects.filter(
+    found = User.objects.exclude(role="sysadmin").filter(
         Q(reg_no__icontains=q) | Q(email__icontains=q)).order_by("reg_no")
     page = Paginator(found, 50).get_page(request.GET.get("page"))
-    return render(request, "accounts/users.html", {"page": page, "q": q})
+    return render(request, "accounts/users.html", {
+        "page": page, "q": q,
+        "seated": set(active_members().values_list("user_id", flat=True))})
 
 
-@admin_required
+@committee_required
 @require_POST
 def toggle_user(request, pk):
-    """Disable or enable an account. Admins and pending accounts are left alone."""
-    user = get_object_or_404(User, pk=pk)
-    if user.role != "admin" and user.has_usable_password():
+    """Disable or enable a voter account. Committee and pending accounts are left alone."""
+    user = get_object_or_404(User, pk=pk, role="voter")
+    if not is_member_reg_no(user.reg_no) and user.has_usable_password():
         user.is_active = not user.is_active
         user.save()
         messages.success(request, f"{user.reg_no} {'enabled' if user.is_active else 'disabled'}.")

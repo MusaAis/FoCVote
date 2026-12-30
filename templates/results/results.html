@@ -7,6 +7,6 @@
 <div class="grid">{% for g in positions %}<article class="card"><h3>{{ g.grouper }}</h3>
   <ul class="tally">{% for row in g.list %}<li><span>{{ row.1 }}</span><b>{{ row.2 }}</b></li>{% endfor %}</ul>
 </article>{% endfor %}</div>
-<p class="cta"><a class="btn ghost" href="{% url 'results:export' election.pk %}">Download CSV</a> <button class="btn ghost" onclick="print()">Print</button></p>
-{% if election.status == "closed" and user.role == "admin" %}<form method="post" action="{% url 'results:publish' election.pk %}">{% csrf_token %}<button class="btn">Publish results</button></form>{% endif %}
+{% if is_committee %}<p class="cta"><a class="btn ghost" href="{% url 'results:export' election.pk %}">Download CSV</a> <button class="btn ghost" onclick="print()">Print</button></p>{% endif %}
+{% if election.status == "closed" and is_chair %}<form method="post" action="{% url 'results:publish' election.pk %}">{% csrf_token %}<button class="btn">Publish results</button></form>{% endif %}
 {% endblock %}

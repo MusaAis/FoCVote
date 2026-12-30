@@ -1,0 +1,3 @@
+<nav class="sub" aria-label="Committee">
+  <a href="{% url 'committee:dashboard' %}">Overview</a><a href="{% url 'accounts:voters' %}">Voter list</a><a href="{% url 'accounts:users' %}">Accounts</a><a href="{% url 'elections:list' %}">Elections</a><a href="{% url 'agents:list' %}">Agents</a><a href="{% url 'committee:turnout' %}">Turnout</a>{% if is_chair %}<a href="{% url 'committee:audit' %}">Audit</a>{% endif %}
+</nav>

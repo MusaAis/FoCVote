@@ -48,7 +48,7 @@ def register(reg_no, email):
     """Create or update a pending account. Returns None if not allowed."""
     if not VoterList.objects.filter(reg_no=reg_no).exists():
         return None
-    user = User.objects.filter(reg_no=reg_no).first()
+    user = User.objects.filter(reg_no__iexact=reg_no).first()
     # A pending account (no password yet) may retry, e.g. after a mistyped email.
     if user and (user.is_active or user.has_usable_password()):
         return None
@@ -64,7 +64,7 @@ def register(reg_no, email):
 
 def find_for_code(reg_no, purpose):
     """The user who may receive or use this kind of code, or None."""
-    user = User.objects.filter(reg_no=normalise_reg_no(reg_no)).first()
+    user = User.objects.filter(reg_no__iexact=normalise_reg_no(reg_no)).first()
     if user is None:
         return None
     if purpose == OTPCode.Purpose.RESET:
@@ -109,6 +109,12 @@ def check_code(user, purpose, code):
     return otp.used
 
 
+def sysadmin_names():
+    """Usernames that must never appear on the voter list."""
+    names = User.objects.filter(role=User.Role.SYSADMIN).values_list("reg_no", flat=True)
+    return {normalise_reg_no(name) for name in names}
+
+
 def read_csv(file):
     """Split an uploaded CSV into good rows and error messages."""
     try:
@@ -119,6 +125,7 @@ def read_csv(file):
     except (UnicodeDecodeError, csv.Error):
         return [], ["This is not a readable CSV file. Save it as CSV UTF-8."]
     rows, errors, seen = [], [], set(VoterList.objects.values_list("reg_no", flat=True))
+    reserved = sysadmin_names()
     for number, line in enumerate(lines, start=2):
         row = {k: (line[k] or "").strip() for k in ("reg_no", "full_name", "level")}
         row["reg_no"] = normalise_reg_no(row["reg_no"])
@@ -126,6 +133,8 @@ def read_csv(file):
             errors.append(f"Line {number}: a value is missing.")
         elif len(row["reg_no"]) > 30 or len(row["full_name"]) > 150 or len(row["level"]) > 10:
             errors.append(f"Line {number}: a value is too long.")
+        elif row["reg_no"] in reserved:
+            errors.append(f"Line {number}: {row['reg_no']} is a reserved username.")
         elif row["reg_no"] in seen:
             errors.append(f"Line {number}: {row['reg_no']} is a duplicate.")
         else:

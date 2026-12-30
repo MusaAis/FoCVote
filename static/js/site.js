@@ -85,9 +85,11 @@
   d.body.appendChild(b);
   const update = () => { if (nav) nav.classList.toggle('sc', scrollY > 30); b.classList.toggle('vis', scrollY > 600); };
   update(); addEventListener('scroll', update, { passive: true });
-  d.querySelectorAll('#nv a').forEach(a => {
+  d.querySelectorAll('#nv a, .sub a').forEach(a => {
     const p = a.getAttribute('href');
-    if (p === '/' ? location.pathname === '/' : location.pathname.startsWith(p)) a.classList.add('on');
+    // Home pages of a section match exactly; other links also match their sub-pages.
+    const exact = ['/', '/system/'].includes(p) || (p === '/committee/' && a.closest('.sub'));
+    if (exact ? location.pathname === p : location.pathname.startsWith(p)) a.classList.add('on');
   });
 })();
 

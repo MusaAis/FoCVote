@@ -60,6 +60,8 @@ class VoterForm(forms.ModelForm):
         old = self.initial.get("reg_no")
         if old and old != reg_no and User.objects.filter(reg_no=old).exists():
             raise forms.ValidationError("This student has an account, so the number is fixed.")
+        if User.objects.filter(role="sysadmin", reg_no__iexact=reg_no).exists():
+            raise forms.ValidationError("This is a reserved username.")
         if VoterList.objects.filter(reg_no=reg_no).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("This number is already on the list.")
         return reg_no

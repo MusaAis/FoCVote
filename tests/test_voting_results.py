@@ -7,6 +7,7 @@ from django.core.exceptions import ValidationError
 from django.test import RequestFactory, TestCase
 from django.utils import timezone
 
+from committee.testing import member
 from accounts.models import User, VoterList
 from elections.models import Candidate, Election, Position
 from results.models import AuditLog
@@ -54,16 +55,16 @@ class VoteTests(TestCase):
         self.e.refresh_from_db()
         with self.assertRaises(ValueError):
             tally(self.e)
-        admin = User.objects.create_superuser("ADMIN", "a@example.com", "test-Pass-482")
+        admin = member("ADMIN", chair=True, listed=False)
         self.client.force_login(admin)
         self.assertEqual(self.url(f"/results/{self.e.pk}/").status_code, 403)
-        self.client.post(f"/manage/elections/{self.e.pk}/close/", secure=True)
+        self.client.post(f"/committee/elections/{self.e.pk}/close/", secure=True)
         self.client.post(f"/results/{self.e.pk}/publish/", secure=True)
         self.e.refresh_from_db()
         self.assertEqual(tally(self.e), [("P", "Ann", 1), ("P", "Ben", 0), ("P", "Abstain", 0)])
         self.assertContains(self.url(f"/results/{self.e.pk}/csv/"), "Ann,1")
         self.assertTrue(AuditLog.objects.filter(action="publish").exists())
-        self.assertContains(self.url("/results/audit/"), "poll close")
+        self.assertContains(self.url("/committee/audit/"), "poll close")
 
     def test_junk_ip_header_is_not_stored(self):
         request = RequestFactory().get("/", HTTP_X_VERCEL_FORWARDED_FOR="x" * 100)
@@ -74,6 +75,6 @@ class VoteTests(TestCase):
         obs = User.objects.create_user("O", "o@example.com", "test-Pass-482",
                                        role="observer", is_active=True)
         self.client.force_login(obs)
-        for path in ("/results/turnout/", "/results/audit/", "/manage/elections/",
+        for path in ("/committee/turnout/", "/committee/audit/", "/committee/elections/",
                      "/agent/", "/vote/"):
             self.assertEqual(self.url(path).status_code, 403)

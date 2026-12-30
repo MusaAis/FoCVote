@@ -1,4 +1,4 @@
-"""Admin URLs for elections."""
+"""Committee URLs for elections."""
 from django.urls import path
 
 from . import views

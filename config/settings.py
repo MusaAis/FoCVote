@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "voting",
     "results",
     "agents",
+    "committee",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -38,7 +39,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "results.middleware.AdminAudit",
+    "results.middleware.CommitteeAudit",
 ]
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
@@ -51,6 +52,7 @@ TEMPLATES = [{
         "django.contrib.auth.context_processors.auth",
         "django.contrib.messages.context_processors.messages",
         "agents.context.agent_flag",
+        "committee.context.powers",
     ]},
 }]
 
@@ -81,6 +83,7 @@ AUTH_PASSWORD_VALIDATORS = [
 }]
 
 LANGUAGE_CODE = "en-gb"
+APP_VERSION = "1.1"
 TIME_ZONE = "Africa/Lagos"
 USE_TZ = True
 

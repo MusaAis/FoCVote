@@ -35,14 +35,13 @@ class UserManager(BaseUserManager):
         user.save(using=self._db)
         return user
 
-    def create_superuser(self, reg_no, email, password=None, **extra):
-        """Used by 'createsuperuser': an active administrator."""
-        extra.update(role=User.Role.ADMIN, is_active=True)
-        return self.create_user(reg_no, email, password, **extra)
+    def create_superuser(self, *args, **kwargs):
+        """Django's createsuperuser would skip the password rules."""
+        raise NotImplementedError("Use: python manage.py createsysadmin")
 
     def get_by_natural_key(self, reg_no):
         """Let login accept lowercase or padded reg_no."""
-        return self.get(reg_no=normalise_reg_no(reg_no))
+        return self.get(reg_no__iexact=reg_no.strip())
 
 
 class User(AbstractBaseUser):
@@ -50,8 +49,7 @@ class User(AbstractBaseUser):
 
     class Role(models.TextChoices):
         VOTER = "voter", "Voter"
-        ADMIN = "admin", "Administrator"
-        OBSERVER = "observer", "Observer"
+        SYSADMIN = "sysadmin", "System administrator"
 
     reg_no = models.CharField(max_length=30, unique=True)
     email = models.EmailField(unique=True)
@@ -65,8 +63,9 @@ class User(AbstractBaseUser):
     objects = UserManager()
 
     def save(self, *args, **kwargs):
-        """Store reg_no in one standard form."""
-        self.reg_no = normalise_reg_no(self.reg_no)
+        """Registration numbers are upper case; system administrator names lower case."""
+        self.reg_no = (self.reg_no.strip().lower() if self.role == self.Role.SYSADMIN
+                       else normalise_reg_no(self.reg_no))
         super().save(*args, **kwargs)
 
 

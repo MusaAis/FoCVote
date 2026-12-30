@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>System</h1>
+{% if debug %}<div class="alert alert-danger" role="alert">DEBUG is on. Turn it off on a live server.</div>{% endif %}
+{% if not has_chair %}<div class="alert" role="alert">There is no committee chair, so no poll can be opened. <a href="{% url 'committee:members' %}">Set one</a>.</div>{% endif %}
+<div class="cards"><div class="card"><b class="num">{{ voters }}</b><span class="mu">voters on the list</span></div>
+<a class="card" href="{% url 'committee:members' %}"><b class="num">{{ members }}</b><span class="mu">committee members</span></a></div>
+<h2 class="h5">Elections by status</h2>
+<ul class="tally stack">{% for label, n in elections %}<li><span>{{ label }}</span><b>{{ n }}</b></li>{% endfor %}</ul>
+<p class="mu">Version {{ version }}. Back up the database on the server before polls open and after they close.</p>
+<h2 class="h5">Latest activity</h2>
+<table class="table"><tr><th>Time</th><th>User</th><th>Action</th></tr>
+{% for a in entries %}<tr><td>{{ a.created_at }}</td><td>{{ a.user.reg_no|default:"-" }}</td><td>{{ a.action }}</td></tr>{% empty %}<tr><td colspan="3">Nothing recorded yet.</td></tr>{% endfor %}</table>
+<p><a href="{% url 'committee:system_audit' %}">Full audit log</a></p>
+{% endblock %}

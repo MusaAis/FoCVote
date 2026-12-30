@@ -5,8 +5,8 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from accounts.decorators import admin_required
 from accounts.models import VoterList
+from committee.permissions import committee_required
 from elections.models import Candidate, Election
 from results.services import log, tally, turnout
 
@@ -69,14 +69,14 @@ def sign(request, pk):
     return redirect("agents:desk")
 
 
-@admin_required
+@committee_required
 def manage_list(request):
     """Pick an election."""
     return render(request, "agents/list.html",
                   {"elections": Election.objects.order_by("-start_time")})
 
 
-@admin_required
+@committee_required
 def manage(request, pk):
     """Accredit one agent per candidate, answer reports, read signatures."""
     election = get_object_or_404(Election, pk=pk)
@@ -96,7 +96,7 @@ def manage(request, pk):
         .select_related("candidate", "user").order_by("created_at")})
 
 
-@admin_required
+@committee_required
 @require_POST
 def assign(request, pk):
     """Accredit or replace a candidate's agent."""
@@ -112,7 +112,7 @@ def assign(request, pk):
     return redirect("agents:manage", election_id)
 
 
-@admin_required
+@committee_required
 @require_POST
 def remove(request, pk):
     """Withdraw accreditation."""
@@ -128,7 +128,7 @@ def remove(request, pk):
     return redirect("agents:manage", election_id)
 
 
-@admin_required
+@committee_required
 @require_POST
 def reply(request, pk):
     """Answer a report. The report itself is never edited."""

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Electoral Committee</h1>
+<p class="cta"><a class="btn" href="{% url 'committee:appoint' %}">Appoint a member</a><a class="btn ghost" href="{% url 'committee:history' %}">Past members</a></p>
+<div class="stack">{% for s in seats %}<article class="card">
+  <div class="top"><b>{{ s.name }}</b>{% if s.is_chair %}<span class="status is-open">Chair</span>{% endif %}</div>
+  <span class="mu">{{ s.user.reg_no }} · appointed {{ s.appointed_at }}{% if s.appointed_by %} by {{ s.appointed_by.reg_no }}{% endif %}</span>
+  <p class="cta">{% if not s.is_chair %}<a class="btn small" href="{% url 'committee:chair' s.pk %}">Set as chair</a>{% endif %}<a class="btn ghost small" href="{% url 'committee:remove' s.pk %}">Remove</a></p>
+</article>{% empty %}<p>No members yet. Appoint registered students.</p>{% endfor %}</div>
+{% endblock %}

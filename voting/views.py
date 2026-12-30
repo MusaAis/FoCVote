@@ -33,6 +33,8 @@ def dashboard(request):
 @login_required
 def ballot(request, pk):
     """Choose, review, then confirm. Choices travel in the form, not the session."""
+    if request.user.role != "voter":
+        raise PermissionDenied
     election = get_object_or_404(Election, pk=pk)
     try:
         services.check_can_vote(request.user, election)

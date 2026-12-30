@@ -28,6 +28,7 @@ Live at https://focvote-fud.vercel.app, which forwards to Django on the team's U
 | `voting/` | Dashboard, ballot, review, confirm, one vote per voter in one transaction, receipt |
 | `results/` | Turnout, tally, publish, CSV export, print page, append-only audit log |
 | `agents/` | Candidates' agents: accreditation, agent desk, reports, replies, result sign-off |
+| `committee/` | Appointments, chair, conflicts, permission decorators, system pages, `createsysadmin` |
 | `config/` | Settings from `.env`, URLs |
 | `deploy/` | Server setup and update scripts, Vercel forwarding (`deploy/vercel/`) |
 
@@ -36,8 +37,12 @@ Live at https://focvote-fud.vercel.app, which forwards to Django on the team's U
 | Role | Can |
 |---|---|
 | Voter | Sign up, see countdowns, vote once per election, see published results |
-| Candidate's agent (a voter with an accreditation) | Also: watch turnout and ballots in the box, report concerns, see the count after closing, accept or dispute once |
-| Administrator | Manage voters, accounts, elections and agents; answer reports; open, close and publish; read the audit log |
+| Candidate's agent | Also: agent desk, reports, count sign-off |
+| Committee member (a voter with an appointment) | Also: voter list, accounts, elections, candidates, agents, reports, turnout, export |
+| Committee chair | Also: open, close and publish; read the audit log |
+| System administrator (separate account) | Appoint and remove the committee and chair, system page, audit log. Cannot vote or run elections |
+
+Full table: `docs/PERMISSIONS.md`.
 
 ### Election life cycle
 
@@ -54,9 +59,17 @@ Draft, open (manual), closed (manual), published (manual). Voting is allowed onl
 | 29 Dec | Phases 4 and 5: voting, results, audit log |
 | 29 Dec | Phases 6 and 7: error pages, security hardening, proxy secret, checklist |
 | 30 Dec | Restored the earlier design; fixed the Vercel 404 |
-| 30 Dec | Agents, live turnout, countdowns, smoother pages (this patch) |
+| 30 Dec | Agents, live turnout, countdowns, smoother pages (`f5e72e4`) |
+| 30 Dec | Administrator split into System Administrator and Electoral Committee (this patch) |
 
 ### Latest build in detail
+
+**Roles**
+- New `committee/` app and `/system/` pages. Old `/manage/`, `/results/turnout/` and `/results/audit/` addresses redirect to `/committee/`.
+- Migration moves old administrators to the committee; the oldest is chair.
+- `createsysadmin` replaces `createsuperuser`. 54 tests pass on SQLite and MySQL 8.
+
+### The build before that
 
 **Agents (replaces observer accounts)**
 - The admin assigns a registration number from the voter list to a candidate under **Agents**. The student uses their own sign-up and password, and can be assigned before signing up.
@@ -85,6 +98,7 @@ The full list is in `docs/DECISIONS.md`. The ones that matter most:
 |---|---|
 | Own admin pages, Django admin off | Nobody can edit ballots there |
 | Ballots have random ids and a date only | Voting order cannot be matched to voters |
+| Committee members and agents are voters, not separate roles | They keep their vote and nobody makes passwords for them |
 | Agents are voters with an accreditation, not a separate role | No password made by the admin, and agents keep their vote |
 | **A dispute does not block publishing.** It is recorded and shown | The committee decides what to do; the system keeps the evidence |
 | Results pages show how many agents accepted or disputed | Voters can see that a count was questioned |
@@ -99,8 +113,8 @@ The full list is in `docs/DECISIONS.md`. The ones that matter most:
 
 ## 6. What is next
 
-1. Apply the latest patch and run the tests on MySQL.
-2. On real phones and a laptop: check every page, the home page glow, and the agent flow.
-3. Mock election on the deployed server with a hand count.
-4. Phase 8: `README.md`, `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/MODULES.md`.
-5. Before a real election: follow "Before a real election" in `docs/SECURITY_CHECKLIST.md`.
+1. Back up the database, apply the patch, run `createsysadmin`.
+2. Appoint real students as members and chair; remove the migrated `ADMIN001` seat.
+3. On phones and the server: log in as each role, try the chair-only buttons and forbidden addresses.
+4. Mock election with a hand count.
+5. Phase 8: `README.md`, `docs/USER_GUIDE.md`, `docs/ARCHITECTURE.md`, `docs/MODULES.md`.

@@ -1,11 +1,11 @@
-"""Admin pages for elections. Rules live in services.py."""
+"""Committee pages for elections. Rules live in services.py."""
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from accounts.decorators import admin_required
 from accounts.views import form_page
+from committee.permissions import chair_required, committee_required
 from results.services import log
 
 from . import forms, services
@@ -23,21 +23,21 @@ def election_of(item):
     return item.election if isinstance(item, Position) else item
 
 
-@admin_required
+@committee_required
 def election_list(request):
     """All elections."""
     return render(request, "elections/list.html",
                   {"elections": Election.objects.order_by("-start_time")})
 
 
-@admin_required
+@committee_required
 def detail(request, pk):
     """One election with its positions and candidates."""
     election = get_object_or_404(Election, pk=pk)
     return render(request, "elections/detail.html", {"election": election})
 
 
-@admin_required
+@committee_required
 def edit(request, kind, pk=None, parent=None):
     """Add (with parent) or change (with pk) while the election is a draft."""
     model, form_class = KINDS[kind]
@@ -59,7 +59,7 @@ def edit(request, kind, pk=None, parent=None):
     return form_page(request, form, f"{'Edit' if pk else 'Add'} {kind}", "Save")
 
 
-@admin_required
+@committee_required
 def delete(request, kind, pk):
     """Confirm, then delete while the election is a draft."""
     item = get_object_or_404(KINDS[kind][0], pk=pk)
@@ -75,7 +75,7 @@ def delete(request, kind, pk):
                      note=getattr(item, "title", None) or item.full_name)
 
 
-@admin_required
+@chair_required
 @require_POST
 def poll(request, pk, action):
     """Open or close voting."""

@@ -25,7 +25,24 @@ python manage.py runserver
 
 5. Open http://127.0.0.1:8000. Run tests with `python manage.py test`.
 
-The demo administrator is `ADMIN001`. Observers are candidates’ agents: assign a demo voter under **Agents**.
+## Demo accounts (local use only)
+
+`seed_demo` uses the `DEMO_PASSWORD` in your `.env` (12 characters or more). No password is stored in the code.
+
+| Login | Who |
+|---|---|
+| `sysadmin` | System administrator |
+| `DEMO/CSC/001` | Committee chair |
+| `DEMO/CSC/002`, `DEMO/CSC/003` | Committee members |
+
+Assign a demo voter as a candidate's agent under **Committee, Agents**.
+
+## Create the system administrator and appoint a committee
+
+1. On the server run `python manage.py createsysadmin` (username, email, password of 12 characters or more).
+2. Students sign up as normal voters.
+3. Log in as the system administrator. Under **Appointments**, appoint members and set one chair.
+4. The committee loads the voter list, creates the election and accredits agents. Only the chair opens, closes and publishes.
 
 ## Using MySQL 8 (optional)
 

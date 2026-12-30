@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
 from accounts.models import VoterList, normalise_reg_no
+from committee.services import is_member_reg_no
 from elections.models import Election
 
 from .models import Agent, Report, SignOff
@@ -37,6 +38,8 @@ def assign(candidate, reg_no):
     reg_no = normalise_reg_no(reg_no)
     if not VoterList.objects.filter(reg_no=reg_no).exists():
         raise ValidationError(f"{reg_no or 'That number'} is not on the voter list.")
+    if is_member_reg_no(reg_no):
+        raise ValidationError("A committee member cannot be an agent.")
     if candidate.position.election.positions.filter(candidates__reg_no__iexact=reg_no).exists():
         raise ValidationError("A candidate in this election cannot be an agent.")
     if Agent.objects.filter(reg_no=reg_no, candidate__position__election=election

@@ -5,6 +5,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils import timezone
 
+from committee.testing import member
 from accounts.models import User, VoterList
 from elections.models import Candidate, Election, Position
 
@@ -46,11 +47,11 @@ class AgentTests(TestCase):
         self.assertEqual(list(Agent.objects.values_list("reg_no", flat=True)), ["V2"])
 
     def test_admin_assigns_without_a_password(self):
-        self.client.force_login(User.objects.create_superuser("A", "a@example.com", "x-Pass-9921"))
-        self.post(f"/manage/agents/candidate/{self.a.pk}/assign/", {"reg_no": "V2"})
+        self.client.force_login(member("A9", chair=True, listed=False))
+        self.post(f"/committee/agents/candidate/{self.a.pk}/assign/", {"reg_no": "V2"})
         self.assertEqual(Agent.objects.get().reg_no, "V2")  # V2 has not signed up yet
-        self.assertEqual(User.objects.count(), 2)
-        self.assertContains(self.get(f"/manage/agents/{self.e.pk}/"), "V2")
+        self.assertFalse(User.objects.filter(reg_no="V2").exists())
+        self.assertContains(self.get(f"/committee/agents/{self.e.pk}/"), "V2")
 
     def test_desk_is_only_for_agents(self):
         self.client.force_login(self.user)
@@ -58,7 +59,7 @@ class AgentTests(TestCase):
         self.agent()
         self.assertContains(self.get("/agent/"), "Polls close in")
         self.assertContains(self.get("/vote/"), "Agent desk")  # still a voter
-        self.assertEqual(self.get("/results/turnout/").status_code, 403)
+        self.assertEqual(self.get("/committee/turnout/").status_code, 403)
 
     def test_count_hidden_until_close_then_signed_once(self):
         agent = self.agent()
@@ -82,10 +83,10 @@ class AgentTests(TestCase):
         agent = self.agent()
         self.client.force_login(self.user)
         self.post(f"/agent/{agent.pk}/report/", {"text": "Queue at the lab"})
-        self.client.force_login(User.objects.create_superuser("A", "a@example.com", "x-Pass-9921"))
+        self.client.force_login(member("A9", chair=True, listed=False))
         report = Report.objects.get()
-        self.post(f"/manage/agents/report/{report.pk}/reply/", {"reply": "Noted"})
-        self.post(f"/manage/agents/report/{report.pk}/reply/", {"reply": "Changed"})
+        self.post(f"/committee/agents/report/{report.pk}/reply/", {"reply": "Noted"})
+        self.post(f"/committee/agents/report/{report.pk}/reply/", {"reply": "Changed"})
         report.refresh_from_db()
         self.assertEqual(report.reply, "Noted")
 

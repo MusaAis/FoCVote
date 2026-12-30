@@ -147,3 +147,6 @@ progress::-webkit-progress-bar{background:var(--bd)}progress::-webkit-progress-v
 form.inline{display:flex;gap:10px;flex-wrap:wrap}form.inline input{flex:1;min-width:180px;width:auto}
 /* Plain rgba: some phone renderers paint the color-mix glow as a solid green shape */
 .hero2{background:radial-gradient(900px 500px at 80% 10%,rgba(46,170,60,.16),rgba(46,170,60,0) 60%),radial-gradient(700px 400px at 5% 90%,rgba(20,170,150,.12),rgba(20,170,150,0) 60%)}
+/* Committee menu and dashboards */
+.sub{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;margin-top:8px}.sub a{flex:none;border:1px solid var(--bd);border-radius:999px;padding:6px 14px;font-size:14px;text-decoration:none;color:var(--mu)!important}.sub a.on{border-color:var(--ac);color:var(--tx)!important}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:720px}.num{font-size:36px;line-height:1.1;font-variant-numeric:tabular-nums}

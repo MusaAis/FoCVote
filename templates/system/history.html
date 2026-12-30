@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Past members</h1>
+<div class="stack">{% for s in seats %}<article class="card"><b>{{ s.name }}</b><span class="mu">{{ s.user.reg_no }} · appointed {{ s.appointed_at }} · removed {{ s.removed_at }}</span></article>
+{% empty %}<p>Nobody has been removed.</p>{% endfor %}</div>
+<p><a href="{% url 'committee:members' %}">Back to the committee</a></p>
+{% endblock %}

@@ -25,3 +25,14 @@
 - Live turnout re-reads the page every 15 seconds and pauses after 10 idle minutes, so the inactivity logout still works.
 - Confirmed: a disputed count does not block publishing; it is recorded and shown.
 - Voters see countdowns, and a ready draft with a future start time is announced to them as coming soon.
+
+## Roles (30 December 2026)
+- Migration: every old administrator became a committee member and a voter account; the oldest became chair. No system administrator is created automatically.
+- Migrated accounts that are not on the voter list cannot vote. Replace them with appointed students.
+- One chair is enforced with a unique `chair_slot` column, because MySQL has no conditional unique constraints.
+- A removed member who is appointed again reuses their row; the audit log keeps the history.
+- A chair can be removed only when no election is open or closed, so there can be a time with no chair. Polls cannot be opened then.
+- The committee cannot disable a committee member's account, which would remove their powers without the system administrator.
+- The conflict rule covers every unpublished election; the design file says the same.
+- `seed_demo` still takes its password from `.env`, so no password is in the repository.
+- `createsuperuser` is switched off; use `createsysadmin`.

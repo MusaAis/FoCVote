@@ -1,6 +1,8 @@
 """Forms for elections, positions and candidates."""
 from django import forms
 
+from committee.services import is_member_reg_no
+
 from .models import Candidate, Election, Position
 
 
@@ -45,6 +47,14 @@ class CandidateForm(forms.ModelForm):
     class Meta:
         model = Candidate
         fields = ["full_name", "reg_no", "manifesto", "photo"]
+
+    def clean_reg_no(self):
+        """A committee member runs the election, so cannot stand in it."""
+        reg_no = self.cleaned_data["reg_no"].strip().upper()
+        if is_member_reg_no(reg_no):
+            raise forms.ValidationError("This student is on the Electoral Committee "
+                                        "and cannot be a candidate.")
+        return reg_no
 
     def clean_photo(self):
         """Refuse very large photos."""

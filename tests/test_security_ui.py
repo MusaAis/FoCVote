@@ -24,13 +24,13 @@ class Phase67Tests(TestCase):
         return self.client.get(path, secure=True, **headers).status_code
 
     def test_wrong_roles_are_refused(self):
-        admin_pages = ["/manage/voters/", "/manage/voters/upload/", "/manage/users/",
-                       "/manage/agents/", "/manage/elections/", "/manage/elections/add/",
-                       "/results/audit/"]
-        for path in admin_pages + ["/results/turnout/", "/vote/"]:
+        admin_pages = ["/committee/voters/", "/committee/voters/upload/", "/committee/users/",
+                       "/committee/agents/", "/committee/elections/", "/committee/elections/add/",
+                       "/committee/audit/"]
+        for path in admin_pages + ["/committee/turnout/", "/vote/"]:
             self.assertEqual(self.status(path), 302, path)  # visitors go to login
         self.login("voter")
-        for path in admin_pages + ["/results/turnout/"]:
+        for path in admin_pages + ["/committee/turnout/"]:
             self.assertEqual(self.status(path), 403, path)
         self.login("observer")
         for path in admin_pages + ["/vote/"]:
