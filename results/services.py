@@ -5,7 +5,7 @@ from django.db.models import Count
 
 from accounts.models import VoterList
 from accounts.views import client_ip
-from voting.models import BallotChoice, VoteStatus
+from voting.models import Ballot, BallotChoice, VoteStatus
 
 from .models import AuditLog
 
@@ -22,10 +22,16 @@ def log(request, action, details="", user=None):
 
 
 def turnout(election):
-    """How many of the eligible students have voted."""
-    eligible = VoterList.objects.count()
-    voted = VoteStatus.objects.filter(election=election).count()
-    return {"election": election, "eligible": eligible, "voted": voted,
+    """Who has voted, in numbers only, and whether the ballot box agrees."""
+    listed = VoterList.objects
+    voters = VoteStatus.objects.filter(election=election)
+    eligible, voted = listed.count(), voters.count()
+    done = listed.filter(reg_no__in=voters.values("user__reg_no"))
+    by_level = dict(done.values_list("level").annotate(n=Count("pk")))
+    levels = [{"level": level, "eligible": n, "voted": by_level.get(level, 0)}
+              for level, n in listed.values_list("level").annotate(n=Count("pk")).order_by("level")]
+    return {"election": election, "eligible": eligible, "voted": voted, "levels": levels,
+            "boxed": Ballot.objects.filter(election=election).count(),
             "percent": round(100 * voted / eligible, 1) if eligible else 0}
 
 

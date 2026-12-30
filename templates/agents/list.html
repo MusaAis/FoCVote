@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Agents</h1>
+<p class="mu">Each candidate may have one agent, chosen from the voter list. Agents sign in with their own account.</p>
+<div class="stack">{% for e in elections %}<a class="card link" href="{% url 'agents:manage' e.pk %}"><div class="top"><b>{{ e.title }}</b><span class="status is-{{ e.status }}">{{ e.get_status_display }}</span></div></a>{% empty %}<p>No elections yet.</p>{% endfor %}</div>
+{% endblock %}

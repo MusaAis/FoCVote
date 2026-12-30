@@ -9,6 +9,8 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from accounts.decorators import admin_required
+from agents.models import SignOff
+from agents.services import agents_of
 from elections.models import Election
 
 from . import services
@@ -17,18 +19,20 @@ from .models import AuditLog
 
 @login_required
 def turnout(request):
-    """Admin and observers: numbers voted, never who is winning."""
-    if request.user.role not in ("admin", "observer"):
+    """The committee's live view: numbers voted, never who is winning."""
+    if request.user.role != "admin":
         raise PermissionDenied
-    rows = [services.turnout(e) for e in Election.objects.exclude(status="draft")]
+    rows = [services.turnout(e) for e in Election.objects.order_by("-start_time")]
     return render(request, "results/turnout.html", {"rows": rows})
 
 
 def visible(request, pk):
-    """Published results are for everyone logged in; closed ones for the admin only."""
+    """Published results are for all; a closed count only for the admin and agents."""
     election = get_object_or_404(Election, pk=pk)
     allowed = election.status == "published" or (
-        election.status == "closed" and request.user.role == "admin")
+        election.status == "closed" and (
+            request.user.role == "admin" or agents_of(request.user).filter(
+                candidate__position__election=election).exists()))
     if not allowed:
         raise PermissionDenied
     return election
@@ -40,7 +44,9 @@ def results(request, pk):
     election = visible(request, pk)
     return render(request, "results/results.html",
                   {"election": election, "rows": services.tally(election),
-                   "turnout": services.turnout(election)})
+                   "turnout": services.turnout(election),
+                   "accepted": SignOff.objects.filter(election=election, accepted=True).count(),
+                   "disputed": SignOff.objects.filter(election=election, accepted=False).count()})
 
 
 def safe(text):

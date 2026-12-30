@@ -11,9 +11,10 @@ class AdminAudit:
     def __call__(self, request):
         response = self.get_response(request)
         path = request.path
-        # Poll control and publishing log themselves, only when they really happen.
+        # Agents, poll control and publishing log themselves, only when they really happen.
         if (request.method == "POST" and path.startswith("/manage/") and response.status_code == 302
                 and getattr(request.user, "role", "") == "admin"
+                and not path.startswith("/manage/agents/")
                 and not path.endswith(("/open/", "/close/"))):
             log(request, "admin change", path)
         return response

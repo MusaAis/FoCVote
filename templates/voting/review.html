@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="narrow"><h1>Check your choices</h1>
+{% include "agents/_clock.html" %}
 {% for p in positions %}<p><span class="mu">{{ p.title }}</span><br><b>{{ p.picked.full_name|default:"Abstain" }}</b></p>{% endfor %}
 <p>You cannot change your vote after you confirm.</p>
 <form method="post">{% csrf_token %}

@@ -2,22 +2,21 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}FoCVote{% endblock %}</title>
   <link rel="icon" href="{% static 'images/nacos.jpg' %}">
-  <link href="{% static 'css/style.css' %}?v=7" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}?v=8" rel="stylesheet">
   <script>try { if (localStorage.t) document.documentElement.dataset.t = localStorage.t; } catch (e) {}</script>
 </head>
-<body>
+<body data-now="{% now 'U' %}">
   <a class="skip" href="#main">Skip to content</a>
   <header class="nav"><div class="w navin">
     <a class="brand" href="{% url 'home' %}"><img src="{% static 'images/nacos.jpg' %}" alt="NACOS"><b>FoC<span>Vote</span></b></a>
     <button class="burger" id="bg" aria-label="Menu" aria-controls="nv" aria-expanded="false">☰</button>
     <nav id="nv" aria-label="Main">
       {% if user.is_authenticated %}
-        {% if user.role == "admin" %}<a href="{% url 'accounts:voters' %}">Voters</a><a href="{% url 'accounts:users' %}">Users</a><a href="{% url 'elections:list' %}">Elections</a><a href="{% url 'results:turnout' %}">Turnout</a><a href="{% url 'results:audit' %}">Audit</a>{% endif %}
-        {% if user.role == "observer" %}<a href="{% url 'results:turnout' %}">Turnout</a>{% endif %}
-        {% if user.role == "voter" %}<a href="{% url 'voting:dashboard' %}">Elections</a>{% endif %}
+        {% if user.role == "admin" %}<a href="{% url 'accounts:voters' %}">Voters</a><a href="{% url 'accounts:users' %}">Users</a><a href="{% url 'elections:list' %}">Elections</a><a href="{% url 'agents:list' %}">Agents</a><a href="{% url 'results:turnout' %}">Turnout</a><a href="{% url 'results:audit' %}">Audit</a>{% endif %}
+        {% if user.role == "voter" %}<a href="{% url 'voting:dashboard' %}">Elections</a>{% if is_agent %}<a href="{% url 'agents:desk' %}">Agent desk</a>{% endif %}{% endif %}
         <a href="{% url 'accounts:profile' %}">Profile</a>
         <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button>Log out</button></form>
       {% else %}<a href="{% url 'home' %}">Home</a><a href="{% url 'accounts:signup' %}">Sign up</a><a href="{% url 'accounts:login' %}">Log in</a>{% endif %}
@@ -38,6 +37,6 @@
       t.querySelectorAll('tr').forEach(r => r.querySelectorAll('td:not([colspan])').forEach((c, i) => c.dataset.label = heads[i] || ''));
     });
   </script>
-  <script src="{% static 'js/site.js' %}"></script>
+  <script src="{% static 'js/site.js' %}?v=8"></script>
 </body>
 </html>

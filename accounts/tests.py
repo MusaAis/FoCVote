@@ -35,7 +35,7 @@ class FoundationTests(TestCase):
         self.seed()
         self.seed()
         counts = [m.objects.count() for m in (User, VoterList, Election, Position, Candidate)]
-        self.assertEqual(counts, [2, 30, 1, 3, 7])
+        self.assertEqual(counts, [1, 30, 1, 3, 7])
 
     def test_second_vote_status_is_rejected(self):
         """The database allows one VoteStatus per user per election."""
@@ -120,5 +120,5 @@ class AccountTests(TestCase):
         self.client.force_login(User.objects.create_superuser(
             "A1", "a@example.com", self.PASSWORD))
         for url in ("/manage/voters/", "/manage/voters/upload/", "/manage/voters/add/",
-                    "/manage/users/", "/manage/observers/add/", "/profile/"):
+                    "/manage/users/", "/profile/"):
             self.assertEqual(self.client.get(url).status_code, 200, url)

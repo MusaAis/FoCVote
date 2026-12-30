@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Agent desk</h1>
+<p class="mu" id="fresh" role="status">Turnout updates on its own every 15 seconds.</p>
+{% for a in agents %}<section class="card desk">
+  <div class="top"><h2 class="title">{{ a.election.title }}</h2><span class="status is-{{ a.election.status }}">{{ a.election.get_status_display }}</span></div>
+  <p>You are the agent for <b>{{ a.candidate.full_name }}</b>, {{ a.candidate.position.title }}.</p>
+  {% include "agents/_clock.html" with election=a.election %}
+  <p class="mu sm">Opens {{ a.election.start_time }} · Closes {{ a.election.end_time }}</p>
+  <div data-live="a{{ a.pk }}" data-state="{{ a.election.status }}">{% include "results/_stats.html" with s=a.stats %}</div>
+
+  {% if a.count %}<h3>The count</h3>
+    <ul class="tally">{% for row in a.count %}<li{% if row.1 == a.candidate.full_name %} class="mine"{% endif %}><span>{{ row.1 }}</span><b>{{ row.2 }}</b></li>{% endfor %}</ul>
+    <p><a href="{% url 'results:results' a.election.pk %}">Full result sheet</a></p>
+  {% endif %}
+
+  {% if a.signed %}<p class="signed">You {{ a.signed.accepted|yesno:"accepted,disputed" }} this count on {{ a.signed.created_at }}.{% if a.signed.reason %} Reason: {{ a.signed.reason }}{% endif %}</p>
+  {% elif a.election.status == "closed" %}<h3>Sign the result sheet</h3>
+    <form method="post" action="{% url 'agents:sign' a.pk %}">{% csrf_token %}
+      <label class="form-label" for="r{{ a.pk }}">Reason (needed if you dispute)</label>
+      <textarea id="r{{ a.pk }}" name="reason" maxlength="500" rows="2"></textarea>
+      <p class="cta"><button class="btn" name="choice" value="accept">Accept the count</button><button class="btn btn-danger" name="choice" value="dispute">Dispute the count</button></p>
+      <p class="mu sm">You can sign only once.</p>
+    </form>
+  {% endif %}
+
+  {% if a.election.status == "open" or a.election.status == "closed" %}<h3>Report a concern</h3>
+    <form method="post" action="{% url 'agents:report' a.pk %}">{% csrf_token %}
+      <label class="form-label" for="t{{ a.pk }}">What did you see?</label>
+      <textarea id="t{{ a.pk }}" name="text" maxlength="500" rows="3" required></textarea>
+      <p><button class="btn ghost">Send to the committee</button></p>
+    </form>
+  {% endif %}
+  {% for r in a.reports %}<div class="note"><p>{{ r.text }}</p><p class="mu sm">{{ r.created_at }}</p>
+    <p class="{% if not r.reply %}mu{% endif %}">{% if r.reply %}<b>Committee:</b> {{ r.reply }}{% else %}Waiting for a reply.{% endif %}</p></div>{% endfor %}
+</section>{% endfor %}
+{% endblock %}

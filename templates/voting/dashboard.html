@@ -1,8 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Elections</h1>
+{% if is_agent %}<p><a class="btn ghost" href="{% url 'agents:desk' %}">Open your agent desk</a></p>{% endif %}
 {% for e in elections %}<article class="card" style="margin-bottom:16px"><h3>{{ e.title }}</h3>
-  <p class="mu">{% if e.voted %}You have voted.{% elif e.can_vote %}Closes {{ e.end_time }}{% elif e.early %}Opens {{ e.start_time }}{% elif e.ended or e.status == "closed" %}Voting has ended. Results are not published yet.{% elif e.status == "published" %}Results are out.{% endif %}</p>
+  <p class="mu">{% if e.status == "draft" %}Coming soon. Opens {{ e.start_time }}{% elif e.voted %}You have voted.{% elif e.can_vote %}Closes {{ e.end_time }}{% elif e.early %}Opens {{ e.start_time }}{% elif e.ended or e.status == "closed" %}Voting has ended. Results are not published yet.{% elif e.status == "published" %}Results are out.{% endif %}</p>
+  {% if e.status == "draft" or e.status == "open" %}{% include "agents/_clock.html" with election=e %}{% endif %}
   {% if e.can_vote %}<p><a class="btn" href="{% url 'voting:ballot' e.pk %}">Vote now</a></p>{% endif %}
   {% if e.status == "published" %}<p><a href="{% url 'results:results' e.pk %}">See results</a></p>{% endif %}
 </article>{% empty %}<p>No elections yet.</p>{% endfor %}

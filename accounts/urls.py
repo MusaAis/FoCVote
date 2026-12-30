@@ -22,5 +22,4 @@ urlpatterns = [
     path("manage/voters/<int:pk>/delete/", views.voter_delete, name="voter_delete"),
     path("manage/users/", views.users, name="users"),
     path("manage/users/<int:pk>/toggle/", views.toggle_user, name="toggle_user"),
-    path("manage/observers/add/", views.add_observer, name="add_observer"),
 ]

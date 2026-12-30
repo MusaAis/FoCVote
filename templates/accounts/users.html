@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Users</h1>
-<p><a class="btn btn-success" href="{% url 'accounts:add_observer' %}">Add observer</a></p>
+<p class="mu">To accredit a candidate’s agent, go to <a href="{% url 'agents:list' %}">Agents</a>.</p>
 {% include "search.html" %}
 <div class="table-responsive"><table class="table">
   <tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th></tr>
   {% for u in page %}<tr><td>{{ u.reg_no }}</td><td>{{ u.email }}</td><td>{{ u.get_role_display }}</td>
     <td>{% if not u.has_usable_password %}Pending{% elif u.role == "admin" %}Active{% else %}
       <form method="post" action="{% url 'accounts:toggle_user' u.pk %}">{% csrf_token %}{{ u.is_active|yesno:"Active,Disabled" }}
-      <button class="btn btn-sm btn-outline-secondary">{{ u.is_active|yesno:"Disable,Enable" }}</button></form>{% endif %}</td></tr>
+      <button class="btn ghost small">{{ u.is_active|yesno:"Disable,Enable" }}</button></form>{% endif %}</td></tr>
   {% endfor %}
 </table></div>
 {% include "pages.html" %}

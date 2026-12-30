@@ -18,3 +18,10 @@
 - `max_choices` is stored and fixed at 1.
 - Phase 4: the receipt is the ballot's random token, shown once. Someone with both database access and a voter's receipt could find that ballot.
 - Phase 5: admin changes are logged by a small middleware (path only); eligible voters means everyone on the voter list.
+- Observers are candidates' agents: one per candidate, accredited by registration number from the voter list. The administrator never sets their password, and agents keep their vote.
+- A candidate cannot be an agent, and one student cannot act for two candidates in one election. The candidate check relies on the candidate's registration number being filled in.
+- Agents are locked once polls close. They then see the count and accept or dispute it once. A dispute is recorded and shown; it does not block publishing.
+- Old password-based observer accounts are disabled by migration accounts 0003.
+- Live turnout re-reads the page every 15 seconds and pauses after 10 idle minutes, so the inactivity logout still works.
+- Confirmed: a disputed count does not block publishing; it is recorded and shown.
+- Voters see countdowns, and a ready draft with a future start time is announced to them as coming soon.

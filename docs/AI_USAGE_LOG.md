@@ -33,3 +33,10 @@
 
 - **AI (Claude) generated:** error pages, results layout, dashboard states, proxy secret, rate-limit fixes, deploy scripts, tests, security checklist.
 - **Humans must review:** accounts/middleware.py, deploy scripts, the checklist.
+
+## 2026-12-30: Candidates' agents, live turnout, smoothness
+
+- **AI (Claude) generated:** the agents app, agent desk and accreditation pages, live turnout with countdowns, page transitions, tests, document updates.
+- **Verified:** tests and phone-width screenshots run by the AI on SQLite only.
+- **Humans must review:** run the tests on MySQL, try the agent flow on real phones, read agents/services.py.
+- Also in this build: voter countdowns and FoCVote-builder-log.md.

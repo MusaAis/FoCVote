@@ -14,7 +14,9 @@ You are a senior full-stack developer building a complete, working web applicati
 - Never invent features outside this document. If something is unclear, make the simplest sensible choice and note it in `docs/DECISIONS.md`.
 - Build in the **phases** below. At the end of each phase, stop, summarise what you did, list how to run and test it, and wait for the next instruction.
 
-## Current state (29 December 2026)
+## Current state (30 December 2026)
+
+Read `FoCVote-builder-log.md` first and update it after every build.
 
 **Phases**
 - [x] 1 Foundation
@@ -22,16 +24,17 @@ You are a senior full-stack developer building a complete, working web applicati
 - [x] 3 Elections (manual open and close)
 - [x] 4 Voting
 - [x] 5 Results and audit
-- [x] 6 Polish and mobile 
+- [x] 6 Polish and mobile (live turnout, countdowns and smooth page changes added since)
 - [x] 7 Security and hardening
 - [ ] 8 Documentation and handover
 
 **Also done**
-- [x] Deployed: Django + MySQL on an Ubuntu VM (gunicorn, nginx, certbot); focvote-fud.vercel.app forwards to it
+- [x] Candidates' agents (`agents/` app): accreditation, agent desk, reports, result sign-off. Replaces password-based observer accounts
+- [x] Deployed: Django + MySQL on an Ubuntu VM (gunicorn, nginx, certbot); focvote-fud.vercel.app forwards to it (the Vercel project's Root Directory must be `deploy/vercel`)
 - [x] Gmail SMTP sends the codes (settings in `.env` on the server)
 - [x] Design follows github.com/MusaAis/MusaAli in NACOS green; own CSS, no Bootstrap (keep `static/css/style.css` classes)
 
-Tests pass on SQLite and MySQL 8. Do not rebuild finished phases. Next is **Phase 8**.
+Phases 1 to 7 passed tests on MySQL 8; the agent and turnout changes are tested on SQLite only. A mock election on real phones remains. Do not rebuild finished phases. Next is **Phase 8**.
 
 ## 1. Project summary
 
@@ -43,7 +46,7 @@ Build a **secure web-based online voting system** for **Faculty of Computing ass
 |---|---|
 | Voter (student) | Sign up with registration number and personal email, verify with a one-time code, set a password, log in, vote once per election, see published results |
 | Administrator (electoral committee) | Upload the voter list, manage elections, positions and candidates, open and close polls, publish results, view audit logs |
-| Observer (candidates' agents) | View turnout during voting and results after publishing (read-only) |
+| Observer (candidate's agent) | One accredited student per candidate. Watches turnout and the ballot count, reports concerns, sees the count after polls close and accepts or disputes it |
 
 ## 2. Technology (use exactly this)
 
@@ -64,6 +67,7 @@ voting-system/
   elections/            (elections, positions, candidates, poll control, admin pages)
   voting/               (ballot, one-vote rule, voting status)
   results/              (turnout, tally, publish, export, audit log, dashboards)
+  agents/               (candidates' agents, reports, sign-off)
   templates/            (base.html plus one folder per app)
   static/               (css/, js/, images/)
   tests/                (automated tests, or tests.py in each app)
@@ -83,7 +87,7 @@ Use these tables (Django models). Add sensible indexes and constraints.
 | Table | Key fields | Notes |
 |---|---|---|
 | VoterList | reg_no (unique), full_name, level | Eligible students uploaded by admin. Normalise reg_no (trim, uppercase) |
-| User (custom) | reg_no (unique, used as username), email (unique), password (hashed), role (voter, admin, observer), is_active, created_at | Custom user model with `USERNAME_FIELD = reg_no` |
+| User (custom) | reg_no (unique, used as username), email (unique), password (hashed), role (voter, admin), is_active, created_at | Custom user model with `USERNAME_FIELD = reg_no` |
 | OTPCode | user, code_hash, purpose (signup, reset, email), expires_at, attempts, used | Store the code **hashed** |
 | Election | title, description, start_time, end_time, status (draft, open, closed, published) | |
 | Position | election, title | `max_choices` field, fixed at 1 |
@@ -91,6 +95,9 @@ Use these tables (Django models). Add sensible indexes and constraints.
 | VoteStatus | user, election, voted_at | **UNIQUE(user, election)**. Records THAT a user voted |
 | Ballot | election, ballot_token (random), cast_at (date only or rounded to the hour) | **No user field. Ever** |
 | BallotChoice | ballot, position, candidate (null = abstain) | |
+| Agent | candidate (unique), reg_no, assigned_at | Matched to a voter account by reg_no |
+| Report | election, candidate, user, text, reply, created_at | Agent's concern and the committee's answer |
+| SignOff | election, candidate, user, accepted, reason | **UNIQUE(election, candidate)** |
 | AuditLog | user (nullable), action, details, ip_address, created_at | Append-only |
 
 **Secrecy rule (critical):** nothing in `Ballot` or `BallotChoice` may link to a user, and timestamps must not allow matching a ballot to a `VoteStatus` row. The admin panel must **not** allow editing or deleting ballots or ballot choices.
@@ -106,7 +113,7 @@ Use these tables (Django models). Add sensible indexes and constraints.
 5. **Login / logout:** reg_no and password. Limit failed attempts (lock for 10 minutes after 5 failures). Session expires after 30 minutes of inactivity
 6. **Forgot password:** reg_no leads to a code sent to the registered email, then a new password
 7. **Profile:** view details, change password, change email (current password plus a code sent to the new address)
-8. **Admin user management:** list and search voters, disable or enable an account, create observer accounts
+8. **Admin user management:** list and search voters, disable or enable an account. The admin never creates a password for an agent
 
 ### 5.2 elections
 
@@ -115,10 +122,20 @@ Use these tables (Django models). Add sensible indexes and constraints.
 3. **Poll control:** admin can open (draft to open) and close (open to closed). Once open, structure is locked. Optional automatic open and close using the start and end times
 4. **Validation:** an election needs at least one position, and each position at least two candidates, before it can be opened
 
+### 5.2b agents (the observers)
+
+1. **Accreditation (admin):** assign one agent per candidate by registration number from the voter list. No password is set by the admin; the agent signs up like any student and keeps their vote
+2. **Limits:** a candidate cannot be an agent; a student acts for one candidate per election; no changes after polls close
+3. **Agent desk:** countdown, turnout, ballots in the box against voters marked
+4. **Reports:** agent records a concern while polls are open or closed (not yet published); admin replies; reports are never edited
+5. **Sign-off:** after polls close the agent sees the count for their position and accepts or disputes it once (reason required to dispute)
+
 ### 5.3 voting
 
 1. **Voter dashboard:** lists elections with status and whether this voter has voted
-2. **Ballot page:** for an open election, show each position with its candidates (radio buttons) and an abstain option
+2. **Countdowns:** voters see the time to opening and closing, also after voting
+
+2b. **Ballot page:** for an open election, show each position with its candidates (radio buttons) and an abstain option
 3. **Review and confirm page:** show the choices; confirm submits, back goes to edit. After confirmation nothing can be changed
 4. **One-vote rule:** implement in `voting/services.py` using one database transaction (`transaction.atomic`) that: locks and checks `VoteStatus`, saves `Ballot` and `BallotChoice` rows, creates `VoteStatus`, then commits. Also enforce the DB unique constraint. If anything fails, roll back everything
 5. **Checks on every vote:** logged in, active, role is voter, on the voter list, election is open and within time, has not voted
@@ -126,9 +143,9 @@ Use these tables (Django models). Add sensible indexes and constraints.
 
 ### 5.4 results
 
-1. **Turnout:** counts and percentage voted versus eligible, visible to admin and observers during voting. **Never show vote counts before polls close**
+1. **Turnout:** counts and percentage voted versus eligible, visible to admin and accredited agents during voting, live with a countdown. **Never show vote counts before polls close**
 2. **Tally:** count `BallotChoice` per candidate per position after the election is closed
-3. **Publish:** admin publishes (closed to published). Then voters and observers can see results
+3. **Publish:** admin publishes (closed to published). Then voters can see results (agents see the count from closing)
 4. **Export:** results as CSV and a print-friendly page
 5. **Audit log page (admin, read-only):** logins, failed logins, voter list changes, election changes, poll open and close, publish. Never log a voter's choices
 6. **Admin dashboard:** cards for registered voters, voted, turnout, and status of each election
@@ -139,8 +156,8 @@ Use these tables (Django models). Add sensible indexes and constraints.
 |---|---|
 | Public | home, sign-up, verify code, set password, login, forgot password, reset |
 | Voter | dashboard, ballot, review, confirmation, results, profile |
-| Admin | dashboard, voter list (upload and manage), users, elections, positions, candidates, poll control, publish, audit log |
-| Observer | turnout, results |
+| Admin | dashboard, voter list (upload and manage), users, agents, elections, positions, candidates, poll control, publish, audit log |
+| Candidate's agent | agent desk, results |
 | Errors | custom 403, 404, "election closed" |
 
 Role checks on every view (use decorators or mixins). A voter must never reach admin URLs, even by typing the address.
@@ -244,7 +261,7 @@ Role checks on every view (use decorators or mixins). A voter must never reach a
 - [x] Ballots contain no link to voters 
 - [x] Turnout visible during voting; results hidden until published
 - [x] Admin closes polls, results are tallied, published and exported
-- [x] Observer can see turnout and results but cannot change anything
+- [x] A candidate's agent sees turnout and the count, can report and sign, and cannot change the election
 - [x] Audit log records key actions and cannot be edited
 - [ ] Wrong roles cannot open other roles' pages
 - [x] All automated tests pass (SQLite, current features only)

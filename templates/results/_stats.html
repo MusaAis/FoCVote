@@ -1,0 +1,4 @@
+<p class="figure"><b>{{ s.percent }}%</b> <span class="mu">{{ s.voted }} of {{ s.eligible }} voted</span></p>
+<progress max="100" value="{{ s.percent|stringformat:'s' }}">{{ s.percent }}%</progress>
+<p class="box {% if s.boxed != s.voted %}bad{% endif %}">Ballots in the box: <b>{{ s.boxed }}</b> · Voters marked: <b>{{ s.voted }}</b>{% if s.boxed == s.voted %} · they match{% else %} · they do not match, report this{% endif %}</p>
+{% if s.levels %}<ul class="tally">{% for level in s.levels %}<li><span>Level {{ level.level }}</span><span><b>{{ level.voted }}</b> of {{ level.eligible }}</span></li>{% endfor %}</ul>{% endif %}

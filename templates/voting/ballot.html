@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>{{ election.title }}</h1>
+<div class="narrow">{% include "agents/_clock.html" %}</div>
 <form method="post">{% csrf_token %}
 {% for p in positions %}<fieldset class="narrow"><legend><b>{{ p.title }}</b></legend>
   {% for c in p.candidates.all %}<label class="pick"><input type="radio" name="p{{ p.pk }}" value="{{ c.pk }}" {% if p.picked.pk == c.pk %}checked{% endif %}>

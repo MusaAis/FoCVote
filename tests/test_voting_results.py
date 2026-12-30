@@ -70,10 +70,10 @@ class VoteTests(TestCase):
         log(request, "test")
         self.assertIsNone(AuditLog.objects.get(action="test").ip_address)
 
-    def test_observer_is_read_only(self):
+    def test_old_observer_role_sees_nothing(self):
         obs = User.objects.create_user("O", "o@example.com", "test-Pass-482",
                                        role="observer", is_active=True)
         self.client.force_login(obs)
-        self.assertEqual(self.url("/results/turnout/").status_code, 200)
-        for path in ("/results/audit/", "/manage/elections/", "/vote/"):
+        for path in ("/results/turnout/", "/results/audit/", "/manage/elections/",
+                     "/agent/", "/vote/"):
             self.assertEqual(self.url(path).status_code, 403)

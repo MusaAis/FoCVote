@@ -4,6 +4,7 @@ from django.views.generic import TemplateView
 
 urlpatterns = [path("", TemplateView.as_view(template_name="home.html"), name="home"),
                path("", include("accounts.urls")),
+               path("", include("agents.urls")),
                path("manage/elections/", include("elections.urls")),
                path("vote/", include("voting.urls")),
                path("results/", include("results.urls"))]

@@ -18,10 +18,11 @@ def dashboard(request):
     if request.user.role != "voter":
         raise PermissionDenied
     voted = set(VoteStatus.objects.filter(user=request.user).values_list("election_id", flat=True))
-    elections = list(Election.objects.exclude(status="draft").order_by("-start_time"))
+    now = timezone.now()
+    elections = [e for e in Election.objects.order_by("-start_time")
+                 if e.status != "draft" or (e.start_time > now and services.is_ready(e))]
     for e in elections:
         e.voted = e.pk in voted
-        now = timezone.now()
         e.early = e.status == "open" and now < e.start_time
         e.ended = e.status == "open" and now >= e.end_time
         e.can_vote = e.status == "open" and not (e.voted or e.early or e.ended)
@@ -44,7 +45,8 @@ def ballot(request, pk):
         step = request.POST.get("step")
         if step == "confirm":
             receipt = services.cast_vote(request.user, pk, choices)
-            return render(request, "voting/done.html", {"receipt": receipt})
+            return render(request, "voting/done.html", {"receipt": receipt,
+                                                        "election": election})
     except ValidationError as error:
         messages.error(request, error.messages[0])
         return redirect("voting:dashboard")

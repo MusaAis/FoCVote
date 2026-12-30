@@ -27,7 +27,7 @@ class Command(BaseCommand):
         password = os.getenv("DEMO_PASSWORD")
         if not password:
             raise CommandError("Set DEMO_PASSWORD in your .env file first.")
-        for reg_no, role in (("ADMIN001", User.Role.ADMIN), ("OBSERVER001", User.Role.OBSERVER)):
+        for reg_no, role in (("ADMIN001", User.Role.ADMIN),):
             if not User.objects.filter(reg_no=reg_no).exists():
                 User.objects.create_user(reg_no, f"{reg_no.lower()}@example.com",
                                          password, role=role, is_active=True)

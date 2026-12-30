@@ -1,6 +1,5 @@
 """Forms for accounts."""
 from django import forms
-from django.contrib.auth.password_validation import validate_password
 
 from .models import User, VoterList, normalise_reg_no
 
@@ -64,30 +63,6 @@ class VoterForm(forms.ModelForm):
         if VoterList.objects.filter(reg_no=reg_no).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("This number is already on the list.")
         return reg_no
-
-
-class ObserverForm(forms.ModelForm):
-    """Create an observer account."""
-
-    password = forms.CharField(widget=forms.PasswordInput)
-
-    class Meta:
-        model = User
-        fields = ["reg_no", "email"]
-        labels = {"reg_no": "Username"}
-
-    def clean_reg_no(self):
-        """Keep observer names apart from student numbers."""
-        reg_no = normalise_reg_no(self.cleaned_data["reg_no"])
-        if (User.objects.filter(reg_no=reg_no).exists()
-                or VoterList.objects.filter(reg_no=reg_no).exists()):
-            raise forms.ValidationError("This username is already taken.")
-        return reg_no
-
-    def clean_password(self):
-        """Apply the password rules."""
-        validate_password(self.cleaned_data["password"])
-        return self.cleaned_data["password"]
 
 
 class EmailForm(forms.Form):

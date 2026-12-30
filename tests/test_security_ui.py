@@ -25,7 +25,7 @@ class Phase67Tests(TestCase):
 
     def test_wrong_roles_are_refused(self):
         admin_pages = ["/manage/voters/", "/manage/voters/upload/", "/manage/users/",
-                       "/manage/observers/add/", "/manage/elections/", "/manage/elections/add/",
+                       "/manage/agents/", "/manage/elections/", "/manage/elections/add/",
                        "/results/audit/"]
         for path in admin_pages + ["/results/turnout/", "/vote/"]:
             self.assertEqual(self.status(path), 302, path)  # visitors go to login

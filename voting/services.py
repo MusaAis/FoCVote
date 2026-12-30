@@ -9,6 +9,12 @@ from elections.models import Election
 from .models import Ballot, BallotChoice, VoteStatus
 
 
+def is_ready(election):
+    """A draft worth announcing: every position has a real choice."""
+    positions = election.positions.all()
+    return bool(positions) and all(p.candidates.count() >= 2 for p in positions)
+
+
 def check_can_vote(user, election):
     """Raise ValidationError unless this user may vote in this election now."""
     now = timezone.now()

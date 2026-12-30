@@ -1,0 +1,3 @@
+{% if election.status == "draft" %}<p class="clock" data-until="{{ election.start_time|date:'U' }}" data-label="Scheduled to start in" data-done="Waiting for the committee to open polls"></p>
+{% elif election.status == "open" %}<p class="clock" data-until="{% now 'U' as now_s %}{% if election.start_time|date:'U' > now_s %}{{ election.start_time|date:'U' }}" data-label="Voting starts in" data-done="Voting has started. Refresh the page.{% else %}{{ election.end_time|date:'U' }}" data-label="Polls close in" data-done="Voting time is over. Waiting for the committee to close polls.{% endif %}"></p>
+{% endif %}

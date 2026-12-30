@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Turnout</h1>
-<div class="grid">{% for r in rows %}<article class="card"><h3>{{ r.election.title }}</h3>
-  <p class="mu">{{ r.election.get_status_display }}</p>
-  <p><b style="font-size:32px">{{ r.percent }}%</b><br>{{ r.voted }} voted of {{ r.eligible }} registered voters</p>
-  {% if r.election.status == "published" or r.election.status == "closed" and user.role == "admin" %}<a href="{% url 'results:results' r.election.pk %}">Results</a>{% endif %}
-</article>{% empty %}<p>No election has opened yet.</p>{% endfor %}</div>
+<p class="mu" id="fresh" role="status">Updates on its own every 15 seconds.</p>
+<div class="stack">{% for r in rows %}<article class="card">
+  <div class="top"><h2 class="title">{{ r.election.title }}</h2><span class="status is-{{ r.election.status }}">{{ r.election.get_status_display }}</span></div>
+  {% include "agents/_clock.html" with election=r.election %}
+  <div data-live="e{{ r.election.pk }}" data-state="{{ r.election.status }}">{% include "results/_stats.html" with s=r %}</div>
+  <p class="ln">{% if r.election.status == "closed" or r.election.status == "published" %}<a href="{% url 'results:results' r.election.pk %}">Results</a>{% endif %}<a href="{% url 'agents:manage' r.election.pk %}">Agents and reports</a></p>
+</article>{% empty %}<p>No elections yet. Create one under Elections.</p>{% endfor %}</div>
 {% endblock %}

@@ -118,7 +118,7 @@ def log_in(request):
                 login(request, user)
                 return redirect("accounts:voters" if user.role == "admin"
                                 else "voting:dashboard" if user.role == "voter"
-                                else "results:turnout")
+                                else "home")
             services.record_failure(reg_no, client_ip(request))
             form.add_error(None, "Wrong registration number or password.")
     return form_page(request, form, "Log in", "Log in", forgot=True)
@@ -213,19 +213,6 @@ def toggle_user(request, pk):
         user.save()
         messages.success(request, f"{user.reg_no} {'enabled' if user.is_active else 'disabled'}.")
     return redirect("accounts:users")
-
-
-@admin_required
-def add_observer(request):
-    """Create an observer account."""
-    form = forms.ObserverForm(request.POST or None)
-    if form.is_valid():
-        data = form.cleaned_data
-        User.objects.create_user(data["reg_no"], data["email"], data["password"],
-                                 role="observer", is_active=True)
-        messages.success(request, "Observer created.")
-        return redirect("accounts:users")
-    return form_page(request, form, "Add observer", "Create observer")
 
 
 @login_required

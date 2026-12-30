@@ -25,7 +25,7 @@ python manage.py runserver
 
 5. Open http://127.0.0.1:8000. Run tests with `python manage.py test`.
 
-Demo accounts are `ADMIN001` and `OBSERVER001` (login arrives in Phase 2).
+The demo administrator is `ADMIN001`. Observers are candidates’ agents: assign a demo voter under **Agents**.
 
 ## Using MySQL 8 (optional)
 

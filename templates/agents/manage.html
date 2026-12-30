@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ election.title }}</h1>
+<p class="mu">{% if editable %}Enter the registration number of each candidate’s agent. They use their own sign-up and password.{% else %}Agents are locked because polls have closed.{% endif %}</p>
+{% for p in positions %}<h2 class="h5">{{ p.title }}</h2>
+<div class="stack">{% for c in p.people %}<article class="card">
+  <b>{{ c.full_name }}</b>
+  {% if c.watcher %}<p>Agent: {{ c.watcher_name }} <span class="mu">{{ c.watcher.reg_no }}</span></p>{% else %}<p class="mu">No agent.</p>{% endif %}
+  {% if editable %}<form method="post" action="{% url 'agents:assign' c.pk %}" class="inline">{% csrf_token %}
+    <input name="reg_no" aria-label="Agent registration number for {{ c.full_name }}" placeholder="Registration number" maxlength="30" required>
+    <button class="btn">{% if c.watcher %}Replace{% else %}Assign{% endif %}</button></form>
+  {% if c.watcher %}<form method="post" action="{% url 'agents:remove' c.watcher.pk %}">{% csrf_token %}<button class="btn ghost small">Remove agent</button></form>{% endif %}{% endif %}
+</article>{% endfor %}</div>
+{% empty %}<p>Add positions and candidates first.</p>{% endfor %}
+
+<h2 class="h5">Reports from agents</h2>
+<div class="stack">{% for r in reports %}<article class="card"><p>{{ r.text }}</p><p class="mu sm">{{ r.user.reg_no }} for {{ r.candidate.full_name }}, {{ r.created_at }}</p>
+  {% if r.reply %}<p><b>Your reply:</b> {{ r.reply }}</p>{% else %}<form method="post" action="{% url 'agents:reply' r.pk %}" class="inline">{% csrf_token %}<input name="reply" aria-label="Reply" placeholder="Reply" maxlength="500" required><button class="btn">Send</button></form>{% endif %}
+</article>{% empty %}<p class="mu">No reports.</p>{% endfor %}</div>
+
+<h2 class="h5">Signatures on the result sheet</h2>
+<div class="stack">{% for s in signoffs %}<article class="card"><p><b>{{ s.candidate.full_name }}’s agent {{ s.accepted|yesno:"accepted,disputed" }}</b> <span class="mu">{{ s.user.reg_no }}, {{ s.created_at }}</span></p>{% if s.reason %}<p>{{ s.reason }}</p>{% endif %}</article>{% empty %}<p class="mu">None yet.</p>{% endfor %}</div>
+{% endblock %}

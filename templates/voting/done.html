@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="narrow"><h1>Your vote has been recorded</h1>
+{% include "agents/_clock.html" %}
 <p>Receipt code:</p><p><code>{{ receipt }}</code></p><p class="mu">Keep it private. It is shown only once.</p>
 <a class="btn w-100" href="{% url 'voting:dashboard' %}">Back to elections</a></div>
 {% endblock %}

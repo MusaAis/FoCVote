@@ -10,7 +10,7 @@
 | Same message whether or not an account exists | accounts/views.py |
 | Only Vercel can reach the app (after ORIGIN_SECRET is set) | accounts/middleware.py, deploy/lock_vercel.sh |
 | Pages are never cached | accounts/middleware.py |
-| Role checks on every admin and observer page | accounts/decorators.py, results/views.py, tests/test_security_ui.py |
+| Role checks on every admin and agent page | accounts/decorators.py, agents/views.py, results/views.py, agents/tests.py |
 | No page edits ballots; audit log cannot be changed through the app | voting/, results/models.py |
 
 ## Limits to know
