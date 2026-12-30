@@ -1,3 +1,10 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "https://129-80-217-138.sslip.io/$1" }]
+  "routes": [{
+    "src": "/(.*)",
+    "dest": "https://129-80-217-138.sslip.io/$1",
+    "transforms": [{
+      "type": "request.headers", "op": "set", "target": { "key": "x-origin-secret" },
+      "args": "$ORIGIN_SECRET", "env": ["ORIGIN_SECRET"]
+    }]
+  }]
 }
